@@ -6,6 +6,5 @@ export function productionIndexHtml(original){
  return original
   .replace(noindex,'<meta name="robots" content="index,follow"/>')
   .replace(title,'<title>Safa Bliss Naturals | Botanical Hair, Skin & Wellness</title>')
-  .replace(description,'<meta name="description" content="Shop Safa Bliss Naturals botanical hair, skin and wellness care in Pakistan. Select products and send a manual order enquiry on WhatsApp." />')
-  .replace("</head>",'<link rel="canonical" href="https://safabliss.pk/" /></head>');
+  .replace(description,'<meta name="description" content="Shop Safa Bliss Naturals botanical hair, skin and wellness care in Pakistan. Select products and send a manual order enquiry on WhatsApp." />');
 }

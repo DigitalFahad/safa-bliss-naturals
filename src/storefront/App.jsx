@@ -385,7 +385,15 @@ function PageMetadata(){
    let description=document.querySelector('meta[name="description"]');
    if(!description){description=document.createElement("meta");description.setAttribute("name","description");document.head.appendChild(description)}
    description.setAttribute("content",desc);
-   // Preview remains noindexed; canonical links are intentionally deferred until production.
+   // Production-only per-route canonical. The Vercel preview stays noindexed.
+   if(PUBLIC_LAUNCH){
+    let canonical=document.querySelector('link[rel="canonical"]');
+    if(!canonical){canonical=document.createElement("link");canonical.setAttribute("rel","canonical");document.head.appendChild(canonical)}
+    const cleanPath=path==="/"?"/":path.replace(/\/+$/,"");
+    canonical.setAttribute("href","https://safabliss.pk"+cleanPath);
+    const robots=document.querySelector('meta[name="robots"]');
+    if(robots)robots.setAttribute("content",["/cart","/checkout","/checkout-preview","/admin"].includes(path)?"noindex,follow":"index,follow");
+   }
  },[path]);
  return null;
 }
