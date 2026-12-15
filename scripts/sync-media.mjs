@@ -69,7 +69,7 @@ await writeFile(join(root,REVIEWS),JSON.stringify(reviews,null,2)+"\n");
 const manifest=await json(MANIFEST);
 for(const name of siteNames){
  const ext=name.split(".").pop().toLowerCase();if(!allowedExt(ext))continue;
- const external="https://safabliss.pk/cdn/shop/files/"+encodeURIComponent(name)+"?width=1200";
+ const external="https://cdn.shopify.com/s/files/1/0721/7971/2186/files/"+encodeURIComponent(name)+"?width=1200";
  manifest[name]=await mirror(external,"/media/site/"+name);
 }
 await writeFile(join(root,MANIFEST),JSON.stringify(manifest,null,2)+"\n");
