@@ -5,6 +5,7 @@ import products from "../data/sb-catalog.json";
 import reviews from "../data/sb-reviews.json";
 import localMedia from "../data/media-manifest.json";
 import { productGuidance, sharedProductAnswers } from "../data/product-guidance.js";
+import { makeWhatsAppOrderUrl } from "./whatsapp-order.js";
 import { initTracking, trackPageView, trackViewContent, trackAddToCart, trackCheckoutStart, trackPurchase, trackSearch } from "./analytics.js";
 import "./storefront.css";
 
@@ -227,13 +228,13 @@ function ProductBuyingGuide({p}){
   </div>
  </section>;
 }
-function Product(){const {handle}=useParams();const p=byHandle(handle);const [img,setImg]=useState(0),[selected,setSelected]=useState(0),[qty,setQty]=useState(1);const {add}=useCart();const [added,setAdded]=useState(false);useEffect(()=>{setImg(0);setSelected(0);setQty(1);setAdded(false);},[handle]);if(!p)return <NotFound/>;const v=p.variants[selected]||p.variants[0];const rv=reviewFor(handle);const trio=handle===TRIO.handle;return <>
+function Product(){const {handle}=useParams();const p=byHandle(handle);const [img,setImg]=useState(0),[selected,setSelected]=useState(0),[qty,setQty]=useState(1);const {add}=useCart(),navigate=useNavigate();const [added,setAdded]=useState(false);useEffect(()=>{setImg(0);setSelected(0);setQty(1);setAdded(false);},[handle]);if(!p)return <NotFound/>;const v=p.variants[selected]||p.variants[0];const rv=reviewFor(handle);const trio=handle===TRIO.handle;return <>
   <section className="container product-top"><nav className="breadcrumbs"><Link to="/products">All Products</Link> / {p.title}</nav><div className="product-layout"><div className="gallery"><div className="gallery-main"><img src={p.images[img]?.url} alt={p.images[img]?.alt||p.title}/></div><div className="thumbs">{p.images.map((a,i)=><button key={a.url} onClick={()=>setImg(i)} aria-label={"Image "+(i+1)} className={img===i?"active":""}><img src={a.url} alt=""/></button>)}</div></div>
   <div className="product-info"><span className="eyebrow">SAFA BLISS NATURALS</span><h1>{p.title}</h1><Price v={v}/>{rv.length>0&&<a className="rating-link" href="#customer-reviews">★★★★★ {rv.length} customer reviews</a>}
   {p.variants.length>1&&<div className="variant-pills"><label>Choose size</label><div>{p.variants.map((a,i)=><button key={a.id} className={selected===i?"selected":""} onClick={()=>setSelected(i)}>{a.title}</button>)}</div></div>}
   <div className="quantity-line"><label>Quantity</label><div className="qty-control"><button aria-label="Decrease" onClick={()=>setQty(q=>Math.max(1,q-1))}>−</button><span>{qty}</span><button aria-label="Increase" onClick={()=>setQty(q=>Math.min(99,q+1))}>+</button></div></div>
   <button className="btn btn-primary add-cart" onClick={()=>{add(v.id,qty);trackAddToCart(p,v,qty);setAdded(true);}}>{added?"Added to cart ✓":"Add to Cart"}</button>
-  <a className="btn btn-whatsapp-order" target="_blank" rel="noopener noreferrer" href={SUPPORT_WHATSAPP+"?text="+encodeURIComponent(["Hello Safa Bliss, I would like to enquire about ordering:",qty+" x "+p.title+(v.title!=="Default Title"?" ("+v.title+")":"") ,"Estimated product subtotal: "+money(v.pricePkr*qty),"Please confirm availability, shipping and final payment details. Thank you."].join("\n"))}>Order via WhatsApp ↗</a>
+  <button type="button" className="btn btn-whatsapp-order" onClick={()=>{add(v.id,qty);trackAddToCart(p,v,qty);navigate("/checkout")}}>Order via WhatsApp ↗</button>
   {added&&<Link className="cart-hint" to="/cart">View cart</Link>}
   <p className="short-description">{productGuidance[p.handle]?.summary || snippets(p.descriptionHtml).slice(0,320)}</p><div className="product-promises"><span>✓ Original Safa Bliss product</span><span>✓ Nationwide delivery options</span><span>✓ COD in Karachi</span></div>
   </div></div></section>
@@ -251,12 +252,41 @@ function Product(){const {handle}=useParams();const p=byHandle(handle);const [im
 </>}
   <section className="section container" id="customer-reviews"><SectionHeader title="Customer Reviews" desc={rv.length ? rv.length+" published product reviews" : "No product-specific reviews in the current export."}/>{rv.length>0&&<ReviewCards items={rv}/>}</section><Faq/><Promo/>
 </>;}
-function WhatsAppOrderLink({cart,subtotal,className="btn btn-ghost"}){
- const lines=cart.map(line=>{const choice=variantById(line.id);if(!choice)return null;return "- "+line.qty+" x "+choice.p.title+(choice.v.title!=="Default Title"?" ("+choice.v.title+")":"")+" — "+money(choice.v.pricePkr*line.qty)}).filter(Boolean);
- const note=["Hello Safa Bliss, I would like to enquire about placing this order:",...lines,"","Estimated product subtotal: "+money(subtotal),"Please confirm stock, delivery charges and final payment arrangements. Thank you."].join("\n");
- return <a className={className} href={SUPPORT_WHATSAPP+"?text="+encodeURIComponent(note)} target="_blank" rel="noopener noreferrer">Order by WhatsApp ↗</a>;
+function WhatsAppCheckout(){
+ const {cart,subtotal}=useCart();
+ const [customer,setCustomer]=useState({name:"",phone:"",address:"",city:"Karachi",notes:""}),[error,setError]=useState("");
+ const items=cart.map(line=>{const found=variantById(line.id);return found?{product:found.p,variant:found.v,quantity:line.qty}:null}).filter(Boolean);
+ function update(key,value){setCustomer(s=>({...s,[key]:value}));if(error)setError("")}
+ function send(event){
+  event.preventDefault();
+  try{window.location.assign(makeWhatsAppOrderUrl({customer,items,subtotal,siteOrigin:window.location.origin}))}
+  catch(err){setError(err.message||"Please check the delivery details.")}
+ }
+ if(!items.length)return <section className="section container wa-empty"><h1>Your cart is empty</h1><p>Choose products before entering your delivery details.</p><Link to="/products" className="btn btn-primary">Shop Products</Link></section>;
+ return <section className="section wa-page"><div className="container">
+  <nav className="breadcrumbs"><Link to="/cart">Your Cart</Link> / Delivery Details</nav>
+  <header className="wa-heading"><span className="eyebrow">PERSONAL SERVICE · NO ONLINE PAYMENT</span><h1>Complete Your Order on WhatsApp</h1><p>Add your delivery details and we'll prepare a message containing your selected products, links, photos and estimated subtotal. You can review it before sending.</p></header>
+  <div className="wa-layout"><div className="wa-panel">
+   <h2>01. Delivery Information</h2><p className="wa-help">All fields marked * are required.</p>
+   <form onSubmit={send} className="wa-form">
+    <div className="wa-pair"><label>Full name *<input required minLength={2} maxLength={100} autoComplete="name" value={customer.name} onChange={e=>update("name",e.target.value)} placeholder="Your full name"/></label>
+    <label>Mobile number *<input required type="tel" inputMode="tel" autoComplete="tel" maxLength={22} value={customer.phone} onChange={e=>update("phone",e.target.value)} placeholder="03XX XXXXXXX"/><small>03…, +92… or 0092… accepted</small></label></div>
+    <label>Complete delivery address *<textarea required minLength={10} maxLength={250} rows={3} autoComplete="street-address" value={customer.address} onChange={e=>update("address",e.target.value)} placeholder="House number, street, area, landmark"/></label>
+    <label>City *<input required minLength={2} maxLength={70} autoComplete="address-level2" value={customer.city} onChange={e=>update("city",e.target.value)} placeholder="Karachi"/></label>
+    <label>Delivery notes (optional)<textarea maxLength={400} rows={2} value={customer.notes} onChange={e=>update("notes",e.target.value)} placeholder="Landmark or special instructions"/></label>
+    {error&&<p className="wa-error" role="alert">{error}</p>}
+    <div className="wa-privacy"><strong>Privacy first.</strong> Your details are not stored by this website. They are placed in a WhatsApp draft that you choose to send.</div>
+    <button className="btn btn-primary wa-submit" type="submit">Continue to WhatsApp ↗</button>
+    <p className="wa-help">No payment now. Our team will confirm stock, delivery cost and payment arrangements before accepting your order.</p>
+   </form>
+  </div>
+  <aside className="wa-panel wa-summary"><h2>02. Order Summary</h2>
+   {items.map(({product,variant,quantity})=><div className="wa-item" key={variant.id}><Link to={"/products/"+product.handle}><img src={product.images[0]?.url} alt={product.title} loading="lazy"/></Link><div><Link to={"/products/"+product.handle} className="wa-item-title">{product.title}</Link>{variant.title!=="Default Title"&&<small>{variant.title}</small>}<small>Quantity: {quantity}</small></div><strong>{money(variant.pricePkr*quantity)}</strong></div>)}
+   <div className="wa-subtotal"><span>Products subtotal</span><strong>{money(subtotal)}</strong></div><p className="wa-shipping">Delivery charges: To be confirmed</p><div className="wa-hint">Karachi: Cash on Delivery may be available. Other cities: advance payment arranged with our team.<p><Link to="/cart">Edit your cart ↗</Link></p></div>
+  </aside></div>
+ </div></section>;
 }
-function Cart(){const {cart,quantity,subtotal}=useCart();return <section className="container section cart-page"><h1>Your Cart</h1>{!cart.length?<div className="empty-cart"><p>Your cart is empty.</p><Link className="btn btn-primary" to="/products">Continue shopping</Link></div>:<><div className="cart-lines">{cart.map(line=>{const found=variantById(line.id);if(!found)return null;const {p,v}=found;return <div className="cart-line" key={line.id}><Link to={"/products/"+p.handle}><img src={p.images[0]?.url} alt={p.title}/></Link><div><Link className="cart-title" to={"/products/"+p.handle}>{p.title}</Link><p>{v.title!=="Default Title"&&v.title} {money(v.pricePkr)} each</p><div className="qty-control"><button aria-label="Decrease" onClick={()=>quantity(line.id,line.qty-1)}>−</button><span>{line.qty}</span><button aria-label="Increase" onClick={()=>quantity(line.id,line.qty+1)}>+</button></div><button className="text-button" onClick={()=>quantity(line.id,0)}>Remove</button></div><strong>{money(v.pricePkr*line.qty)}</strong></div>})}</div><div className="cart-summary"><h3>Subtotal: {money(subtotal)}</h3><p>Shipping and final total will be confirmed by our team on WhatsApp.</p><WhatsAppOrderLink cart={cart} subtotal={subtotal} className="btn btn-primary"/><Link className="btn btn-ghost" to="/products">Continue shopping</Link><small className="whatsapp-caveat">WhatsApp enquiries are not confirmed orders. Our team will verify availability, delivery and payment.</small></div></>}</section>;}
+function Cart(){const {cart,quantity,subtotal}=useCart();return <section className="container section cart-page"><h1>Your Cart</h1>{!cart.length?<div className="empty-cart"><p>Your cart is empty.</p><Link className="btn btn-primary" to="/products">Continue shopping</Link></div>:<><div className="cart-lines">{cart.map(line=>{const found=variantById(line.id);if(!found)return null;const {p,v}=found;return <div className="cart-line" key={line.id}><Link to={"/products/"+p.handle}><img src={p.images[0]?.url} alt={p.title}/></Link><div><Link className="cart-title" to={"/products/"+p.handle}>{p.title}</Link><p>{v.title!=="Default Title"&&v.title} {money(v.pricePkr)} each</p><div className="qty-control"><button aria-label="Decrease" onClick={()=>quantity(line.id,line.qty-1)}>−</button><span>{line.qty}</span><button aria-label="Increase" onClick={()=>quantity(line.id,line.qty+1)}>+</button></div><button className="text-button" onClick={()=>quantity(line.id,0)}>Remove</button></div><strong>{money(v.pricePkr*line.qty)}</strong></div>})}</div><div className="cart-summary"><h3>Subtotal: {money(subtotal)}</h3><p>Shipping and final total will be confirmed by our team on WhatsApp.</p><Link className="btn btn-primary" to="/checkout">Enter Delivery Details & Order ↗</Link><Link className="btn btn-ghost" to="/products">Continue shopping</Link><small className="whatsapp-caveat">WhatsApp enquiries are not confirmed orders. Our team will verify availability, delivery and payment.</small></div></>}</section>;}
 
 function CheckoutPreview(){
  const {cart,subtotal,clear}=useCart();
@@ -273,7 +303,7 @@ function CheckoutPreview(){
  }
  if(success)return <section className="container section order-success"><h1>Thank you for your order</h1><p>Order <strong>#{success}</strong> was recorded. Our team will contact you to confirm delivery details.</p><Link className="btn btn-primary" to="/products">Continue shopping</Link></section>;
  return <section className="checkout-preview"><div className="container checkout-grid">
- <div><h1>Checkout</h1>{!status.ordersEnabled&&<div className="notice"><strong>Online checkout is currently unavailable.</strong> You can still contact us on WhatsApp with your selected products. No customer details will be collected on this preview form.<div className="whatsapp-checkout"><WhatsAppOrderLink cart={cart} subtotal={subtotal} className="btn btn-primary"/></div></div>}
+ <div><h1>Checkout</h1>{!status.ordersEnabled&&<div className="notice"><strong>Online checkout is currently unavailable.</strong> You can still contact us on WhatsApp with your selected products. No customer details will be collected on this preview form.<div className="whatsapp-checkout"><Link className="btn btn-primary" to="/checkout">Enter Delivery Details & Order ↗</Link></div></div>}
  {error&&<p role="alert" className="checkout-error">{error}</p>}
  <form onSubmit={submit}>
  <h2>Contact</h2><label>Phone number<input type="tel" required placeholder="03XXXXXXXXX" autoComplete="tel" disabled={!canOrder} value={form.phone} onChange={e=>update("phone",e.target.value)}/></label>
@@ -370,4 +400,4 @@ function Tracking(){
  return null;
 }
 function ScrollTop(){const l=useLocation();useEffect(()=>window.scrollTo(0,0),[l.pathname]);return null;}
-export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><PageMetadata/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<Navigate to="/cart" replace/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/policies/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
+export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><PageMetadata/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<WhatsAppCheckout/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/policies/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}

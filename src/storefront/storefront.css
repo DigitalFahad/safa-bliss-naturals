@@ -258,3 +258,26 @@ body,button,input,select{font-family:'Poppins',sans-serif}
 .btn-whatsapp-order:hover{background:#0d553b;color:#fff}
 .cart-summary>.btn-primary{background:#176f4d;border-color:#176f4d}
 .cart-summary>.btn-ghost{display:flex;border-color:#c6c6bd;color:#164e3b}
+
+/* WhatsApp order form */
+.wa-page{background:linear-gradient(180deg,#fafaf7,#f1f3eb)}
+.wa-heading{text-align:center;max-width:760px;margin:0 auto 35px}.wa-heading h1{font-size:clamp(2rem,4vw,3.3rem);margin:16px 0}.wa-heading p{font-size:14px;line-height:1.9;color:#6b6769}
+.wa-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);gap:24px;align-items:start}
+.wa-panel{padding:32px;background:#fff;border:1px solid #e6e7de;border-radius:13px;box-shadow:0 9px 32px #073c2710}
+.wa-panel h2{font-size:25px;color:#124833;margin-bottom:14px}.wa-help{font-size:11px;line-height:1.7;color:#77736f}
+.wa-form{display:flex;flex-direction:column;gap:17px}
+.wa-form label{display:flex;flex-direction:column;gap:8px;color:#375444;font-size:12px;font-weight:700}
+.wa-form input,.wa-form textarea{font-size:14px;font-weight:400;padding:13px;border:1px solid #d5ddd4;background:#fafbf8;color:#283930;border-radius:8px;width:100%;resize:vertical}
+.wa-form input:focus,.wa-form textarea:focus{border-color:#0d704d;outline:2px solid #d5eadc;outline-offset:2px}
+.wa-form label small{font-size:10px;color:#777e77;font-weight:400}.wa-pair{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.wa-privacy{padding:15px;background:#eef4ed;border-radius:7px;color:#556d5c;font-size:11px;line-height:1.8}
+.wa-privacy strong{color:#12553a}.wa-submit{width:100%;min-height:50px;background:#076d48;font-size:14px}
+.wa-submit:hover{background:#075239}.wa-error{border:1px solid #e5aaa0;background:#fff4f2;color:#8b2d27;border-radius:6px;padding:12px;font-size:12px;margin:0}
+.wa-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:15px 0;border-bottom:1px solid #e9ebe4;align-items:center}
+.wa-item img{height:64px;width:64px;border-radius:7px;object-fit:cover;background:#f4f3ed}.wa-item-title{font-size:12px;font-weight:700;color:#214938;display:block;line-height:1.5}
+.wa-item small{display:block;font-size:10px;color:#797779;line-height:1.6}.wa-item>strong{font-size:12px;white-space:nowrap;color:#164d36}
+.wa-subtotal{display:flex;justify-content:space-between;gap:15px;margin-top:20px;padding-top:13px;font-size:13px;border-top:1px solid #e7e7de}
+.wa-shipping{font-size:11px;color:#77736e;margin:15px 0}.wa-hint{padding:16px;border-radius:8px;background:#f3f5ee;font-size:11px;line-height:1.8;color:#616e61}
+.wa-hint p{margin:8px 0 0}.wa-hint a{color:#0d6a48;text-decoration:underline}.wa-empty{text-align:center;min-height:45vh}.wa-empty p{font-size:14px;color:#666}
+@media(max-width:850px){.wa-layout{grid-template-columns:1fr}.wa-summary{order:-1}.wa-heading{margin-bottom:24px}}
+@media(max-width:560px){.wa-page{padding-top:35px}.wa-panel{padding:22px 17px}.wa-pair{grid-template-columns:1fr}.wa-item{grid-template-columns:55px minmax(0,1fr) auto}.wa-item img{height:55px;width:55px}.wa-item>strong{font-size:11px}}

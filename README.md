@@ -7,7 +7,7 @@ A brand-specific replacement for the current Shopify storefront. Built with Reac
 
 ## Implemented
 - 11 active products, variants, local photos, imported 25 Judge.me reviews, and 32 owner-reported Google reviews kept separate.
-- Conversion-focused hero, product search, bundles, product-level advice, founder story, testimonial gallery, ingredient library, contact, customer-care policy drafts, cart, and WhatsApp manual-order enquiry fallback. Customer contact number: **+92 335 0352169** (`https://wa.me/923350352169`); WhatsApp is the primary order channel until secure checkout is activated.
+- Conversion-focused hero, product search, bundles, product-level advice, founder story, testimonial gallery, ingredient library, contact, customer-care policy drafts, cart, and WhatsApp manual-order enquiry fallback. Customer contact number: **+92 335 0352169** (`https://wa.me/923350352169`); WhatsApp is the primary order channel until secure checkout is activated. The `/checkout` form collects name, phone, city, delivery address and optional notes in browser memory only, then prepares a WhatsApp draft with products, page links, photo links and subtotal. The customer must send that draft; click-to-chat cannot auto-attach a photo file.
 - Responsive pages, route-specific titles, static sitemap preparation and original brand assets locally mirrored in public/media.
 - Server-calculated COD/manual-payment order API, protected API for order administration, validation and mocked regression tests.
 - Supabase project **Safa Bliss Store**, ID `aiimmoiiszuqkjywnkke`, Mumbai; secure `sb_orders` table exists with RLS and no public roles granted.
