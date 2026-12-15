@@ -40,7 +40,7 @@ const snippets = str => String(str || "").replace(/<script\b[^<]*(?:(?!<\/script
 const Ctx = createContext(null);
 function CartProvider({children}) {
   const [cart,setCart] = useState(() => { try { return JSON.parse(localStorage.getItem("safa-cart-v1") || "[]").filter(x => variantById(x.id) && x.qty>0); } catch { return []; } });
-  useEffect(() => { localStorage.setItem("safa-cart-v1",JSON.stringify(cart)); },[cart]);
+  useEffect(() => { try { localStorage.setItem("safa-cart-v1",JSON.stringify(cart)); } catch {} },[cart]);
   const add=(id,qty=1)=>setCart(current=>{ const found=current.find(x=>x.id===id);return found?current.map(x=>x.id===id?{...x,qty:Math.min(99,x.qty+qty)}:x):[...current,{id,qty:Math.min(99,qty)}]; });
   const quantity=(id,qty)=>setCart(current=>qty<=0?current.filter(x=>x.id!==id):current.map(x=>x.id===id?{...x,qty:Math.min(99,qty)}:x));
   const count=cart.reduce((sum,x)=>sum+x.qty,0);
