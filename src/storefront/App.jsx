@@ -326,6 +326,29 @@ terms:["Terms & Conditions","How purchases will work.","Product details and pric
 };const info=sections[kind];if(!info)return <NotFound/>;return <section className="section container policy-page"><span className="eyebrow">CUSTOMER INFORMATION</span><h1>{info[0]}</h1><h2>{info[1]}</h2><p>{info[2]}</p><div className="policy-warning"><strong>Pre-launch review:</strong> The new website's policy wording is awaiting final owner approval. For currently applicable policies, refer to the <a href="https://safabliss.pk" target="_blank" rel="noopener noreferrer">existing Shopify store</a>.</div><p><Link to="/contact" className="btn btn-primary">Contact Customer Support</Link></p></section>}
 function SimplePage(){const key=useLocation().pathname.split("/").pop();if(key==="contact")return <CustomerCare/>;if(key==="ingredients")return <IngredientsPage/>;return <PolicyPage kind={key}/>;}
 function NotFound(){return <section className="section container"><h1>Page not found</h1><Link className="btn btn-primary" to="/products">Browse products</Link></section>;}
+
+function PageMetadata(){
+ const loc=useLocation(),path=loc.pathname;
+ useEffect(()=>{
+   let title="Safa Bliss Naturals | Botanical Hair, Skin & Wellness",desc="Explore thoughtfully crafted botanical hair care, skin care and wellness products from Safa Bliss Naturals in Pakistan.";
+   const productMatch=path.match(/^\/products\/([^/]+)$/);
+   if(productMatch){const p=byHandle(decodeURIComponent(productMatch[1]));if(p){title=p.title+" | Safa Bliss Naturals";desc=productGuidance[p.handle]?.summary||"Explore "+p.title+" at Safa Bliss Naturals."}}
+   else if(path==="/our-story"){title="Our Story | Safa Bliss Naturals";desc="Discover the family story behind Safa Bliss Naturals and the search for thoughtful botanical hair care."}
+   else if(path==="/ingredients"){title="Botanical Ingredient Library | Safa Bliss Naturals";desc="Explore Amla, Reetha, Hibiscus, Aloe Vera, Neem and Licorice in our botanical ingredient library."}
+   else if(path==="/contact"){title="Contact Us | Safa Bliss Naturals";desc="Contact Safa Bliss Naturals by WhatsApp, phone or email for product, delivery and order support."}
+   else if(path==="/reviews"){title="Customer Reviews | Safa Bliss Naturals";desc="Read customer feedback about Safa Bliss Naturals products."}
+   else if(path==="/products"){title="Shop All Products | Safa Bliss Naturals";desc="Explore the complete Safa Bliss Naturals botanical care collection."}
+   else if(path.startsWith("/collections/")){const slug=path.split("/").pop(),group=categories.find(c=>c.slug===slug);if(group){title=group.title+" | Safa Bliss Naturals";desc="Explore our "+group.title.toLowerCase()+" products."}}
+   else if(path.startsWith("/pages/")||path.startsWith("/policies/")){const key=path.split("/").pop();title=({"shipping-policy":"Shipping & Delivery","refund-policy":"Returns & Refunds","privacy-policy":"Privacy Policy",terms:"Terms & Conditions"}[key]||"Customer Information")+" | Safa Bliss Naturals";}
+   else if(path==="/checkout"||path==="/cart"||path==="/admin")title=path.slice(1).replace(/^./,x=>x.toUpperCase())+" | Safa Bliss Naturals";
+   document.title=title;
+   let description=document.querySelector('meta[name="description"]');
+   if(!description){description=document.createElement("meta");description.setAttribute("name","description");document.head.appendChild(description)}
+   description.setAttribute("content",desc);
+   // Preview remains noindexed; canonical links are intentionally deferred until production.
+ },[path]);
+ return null;
+}
 function Tracking(){
  const loc=useLocation();
  useEffect(()=>{initTracking()},[]);
@@ -338,4 +361,4 @@ function Tracking(){
  return null;
 }
 function ScrollTop(){const l=useLocation();useEffect(()=>window.scrollTo(0,0),[l.pathname]);return null;}
-export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<CheckoutPreview/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/policies/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
+export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><PageMetadata/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<CheckoutPreview/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/policies/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
