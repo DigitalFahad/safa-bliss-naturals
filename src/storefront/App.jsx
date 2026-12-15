@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Link, useParams, useLocation, useNavigate
 import products from "../data/sb-catalog.json";
 import reviews from "../data/sb-reviews.json";
 import localMedia from "../data/media-manifest.json";
+import { productGuidance, sharedProductAnswers } from "../data/product-guidance.js";
 import { initTracking, trackPageView, trackViewContent, trackAddToCart, trackCheckoutStart, trackPurchase, trackSearch } from "./analytics.js";
 import "./storefront.css";
 
@@ -122,7 +123,14 @@ const concern=[
 ["Pain Relief","wellness","safa-bliss-pain-relief-oil","Safa_Bliss_Oil_bottle_natural_202607151111.jpg"]
 ];
 function VideoStories({compact=false}){return <div className={"video-grid "+(compact?"video-compact":"")}>{CUSTOMER_VIDEOS.map(v=><a key={v.name} className="video-card" href={v.url} target="_blank" rel="noopener noreferrer" aria-label={"Watch "+v.name+"'s story in a new tab"}><div className="video-thumb"><img src={shopImage(v.thumbnail)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={v.name+" video thumbnail"} loading="lazy"/><span className="video-play">▶</span><span className="video-duration">{v.duration}</span></div><div className="video-details"><strong>{v.name}</strong><small>{v.type}</small><p>“{v.quote}”</p></div></a>)}</div>;}
-function Faq(){return <section className="section light"><div className="container faq"><SectionHeader title="Frequently Asked Questions"/><details><summary>Do you offer Cash on Delivery?</summary><p>Cash on Delivery is available within Karachi. Advance-payment options apply to orders outside Karachi.</p></details><details><summary>Do you ship across Pakistan?</summary><p>Yes, Safa Bliss serves customers across Pakistan. Shipping charges and delivery timelines will be confirmed at checkout.</p></details><details><summary>Can I order without creating an account?</summary><p>The planned checkout supports guest orders with a contact phone number.</p></details><details><summary>Are the products suitable for men and women?</summary><p>Please consult the individual product information for usage recommendations.</p></details></div></section>;}
+function Faq(){return <section className="section light"><div className="container faq"><SectionHeader title="Frequently Asked Questions"/>
+  <details><summary>Do you offer Cash on Delivery?</summary><p>Cash on Delivery is available in Karachi. Orders outside Karachi are handled by manual advance payment. Our team will confirm payment and delivery details before dispatch.</p></details>
+  <details><summary>Do you deliver across Pakistan?</summary><p>Yes. Delivery options depend on the destination. Applicable shipping charges and availability will be confirmed during checkout or by our team.</p></details>
+  <details><summary>How long does it take to notice a difference?</summary><p>Everyone's hair, skin and routine is different. Cleansing or manageability may be noticed sooner than other changes; we don't guarantee a specific result or timeline.</p></details>
+  <details><summary>Are these products suitable during pregnancy or for children?</summary><p>Please review the complete ingredient list and consult your healthcare professional first. A natural ingredient isn't automatically suitable for every person or life stage.</p></details>
+  <details><summary>Can I order without creating an account?</summary><p>Our planned checkout allows guest orders with a valid Pakistani mobile number. Ordering is disabled during the development preview.</p></details>
+  <details><summary>How can I ask about a product?</summary><p>Use our <a href="/contact">contact page</a> for help choosing a routine and confirming delivery arrangements.</p></details>
+ </div></section>;}
 // The excerpts below were already featured and attributed to Google reviews
 // on Safa Bliss Naturals' existing Shopify homepage. They are not a live
 // Google Business Profile API feed. Count (32) was supplied by the owner
@@ -178,9 +186,9 @@ function Home(){
    <h1>Nature, Perfected for Everyday Care</h1>
    <p className="hero-description">Discover our botanical hair care routine, thoughtfully crafted to cleanse, nourish and care for healthier-looking hair.</p>
    <div className="hero-deal"><span className="hero-deal-label">MIRACLE HAIR GROWTH TRIO</span><div className="hero-deal-price"><strong>{money(v.pricePkr)}</strong>{saving>0&&<><s>{money(v.compareAtPkr)}</s><span className="hero-savings">Save {money(saving)}</span></>}</div><span className="hero-routine">Cleanse · Nourish · Activate</span></div><a className="hero-google-link" href={GOOGLE_REVIEW_SUMMARY.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Find Safa Bliss reviews on Google"><span aria-hidden="true">★★★★★</span> <strong>5.0 on Google</strong> <small>32 reviews · View on Google ↗</small></a>
-   <div className="hero-buttons"><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Hair Growth Trio</Link><Link className="btn btn-ghost" to="/products">Shop All Products</Link></div>
+   <div className="hero-buttons"><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Hair Growth Trio</Link><Link className="btn btn-ghost" to="/products">Shop All Products</Link></div><Link className="hero-founder-link" to="/our-story"><span aria-hidden="true">✧</span> Born from a family’s search for better hair care <span aria-hidden="true">↗</span></Link>
   </div>
-  <Link className="hero-image-link" to={"/products/"+TRIO.handle} aria-label="Shop Miracle Hair Growth Trio"><img className="hero-photo" src={shopImage("SafaBlissNaturals_Hero_Image.png")} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt="Safa Bliss botanical hair care products"/></Link>
+  <Link className="hero-image-link" to={"/products/"+TRIO.handle} aria-label="Shop Miracle Hair Growth Trio"><img className="hero-photo" src={shopImage("SafaBlissNaturals_Hero_Image.png")} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt="Safa Bliss botanical hair care products" loading="eager" fetchPriority="high" decoding="async"/></Link>
   </div>
  </section>
  <div className="container trust-bar"><span>✧ Botanical care</span><a href={GOOGLE_REVIEW_SUMMARY.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Find our 32 reviews on Google">★ 5.0 on Google · 32 reviews <span aria-hidden="true">↗</span></a><span>▣ COD in Karachi</span><span>↗ Nationwide delivery</span></div>
@@ -195,7 +203,7 @@ function Home(){
  </div></section>
  <GoogleReviews id="google-reviews"/>
  <section className="section light"><div className="container"><SectionHeader title="Real Stories. Real Results." desc="Hear directly from people who have shared their Safa Bliss experiences."/><VideoStories/></div></section>
- <section className="section container story-split"><div><span className="eyebrow">OUR STORY</span><h2>Rooted in Nature.<br/>Crafted with Purpose.</h2><p>We create botanical hair, skin and wellness products informed by traditional ingredient knowledge and a commitment to everyday care.</p><Link className="btn btn-primary" to="/our-story">Discover Our Story</Link></div><img src={shopImage("Botanical_composition_on_travert__2K_202607151216.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Botanical ingredients and Safa Bliss brand story" loading="lazy"/></section>
+ <section className="section container story-split"><div><span className="eyebrow">OUR STORY</span><h2>It Started at Home.<br/>Not in a Laboratory.</h2><p>One conversation about hair loss sparked our family’s search for better answers. We began learning about herbs and botanical ingredients before creating formulas we would feel comfortable using ourselves.</p><p>That personal journey became Safa Bliss Naturals.</p><Link className="btn btn-primary" to="/our-story">Discover Our Story</Link></div><img src={shopImage("Botanical_composition_on_travert__2K_202607151216.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Botanical ingredients and Safa Bliss brand story" loading="lazy"/></section>
  <section className="section light"><div className="container"><SectionHeader title="Powered by Nature" desc="Explore the botanical ingredients featured across our formulas."/><div className="ingredient-grid">{INGREDIENTS.map(x=><div key={x.name} className="ingredient-card"><img src={shopImage(x.image)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={x.name+" natural botanical ingredient"} loading="lazy"/><h3>{x.name}</h3><p>{x.benefit}</p></div>)}</div></div></section>
  <section className="routine"><div className="container routine-inner"><img src={shopImage("Luxury_cosmetic_product_arrangement_2K_202607151259.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Complete Safa Bliss hair care routine" loading="lazy"/><div><span className="eyebrow">BOTANICAL ROUTINE</span><h2>Your Complete Hair Care Routine</h2><p>Four essentials: Shampoo, Hair Oil, Serum and Superfood.</p>{["Cleanse — Miracle Herbs Shampoo","Nourish — Miracle Hair Oil","Strengthen — Hair Growth Serum","Support — Hair Revival Superfood"].map((a,i)=><p key={a} className="routine-step"><b>{i+1}</b>{a}</p>)}<Link className="btn btn-gold" to={"/products/"+byHandle("miracle-hair-series").handle}>Explore the Complete Series</Link></div></div></section>
  <Faq/><Promo/>
@@ -203,14 +211,29 @@ function Home(){
 }
 function Catalog({slug}){const [params,setParams]=useSearchParams(),[sort,setSort]=useState("featured"),query=params.get("q")||"";let list=products.filter(p=>!slug||p.collections.includes(slug));list=list.filter(p=>p.title.toLowerCase().includes(query.toLowerCase()));if(sort==="az")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="price-asc")list.sort((a,b)=>a.variants[0].pricePkr-b.variants[0].pricePkr);if(sort==="price-desc")list.sort((a,b)=>b.variants[0].pricePkr-a.variants[0].pricePkr);return <><div className="collection-heading"><div className="container"><h1>{categories.find(x=>x.slug===slug)?.title||"Products"}</h1></div></div><section className="container section catalog-section"><div className="filter-bar"><label>Search products <input placeholder="Search by name" value={query} onChange={e=>{const next=new URLSearchParams(params);const q=e.target.value;if(q)next.set("q",q);else next.delete("q");setParams(next,{replace:true})}}/></label><label>Sort by <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Alphabetically, A–Z</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label><span>{list.length} products</span></div><Grid list={list}/>{!list.length&&<p>No products match your search.</p>}</section><Promo/></>;}
 function CollectionPage(){const {slug}=useParams();return categories.some(x=>x.slug===slug)?<Catalog key={slug} slug={slug}/>:<NotFound/>;}
+function ProductBuyingGuide({p}){
+ const guide=productGuidance[p.handle];
+ if(!guide)return null;
+ return <section className="section buying-guide" aria-labelledby="buyer-guide-title">
+  <div className="container">
+   <div className="buying-guide-head"><span className="eyebrow">BEFORE YOU BUY</span><h2 id="buyer-guide-title">A Routine That Makes Sense</h2><p>Practical product information, with no promises we can't verify.</p></div>
+   <div className="buying-guide-grid">
+    <div className="buying-guide-steps"><h3>How to use {p.title}</h3><ol>{guide.steps.map((s,i)=><li key={i}>{s}</li>)}</ol><p className="guide-caption">{guide.routine}</p><div className="guide-highlight"><strong>What is included</strong><span>{guide.essentials.join(" · ")}</span></div></div>
+    <div className="buying-guide-faq"><h3>Questions worth asking</h3>{sharedProductAnswers.map(([q,answer])=><details key={q}><summary>{q}</summary><p>{answer}</p></details>)}<Link to="/contact" className="guide-contact">Still have a question? Contact us <span aria-hidden="true">↗</span></Link></div>
+   </div>
+   <p className="guide-disclaimer">Information here supports your purchase decision; always follow the label that comes with your product.</p>
+  </div>
+ </section>;
+}
 function Product(){const {handle}=useParams();const p=byHandle(handle);const [img,setImg]=useState(0),[selected,setSelected]=useState(0),[qty,setQty]=useState(1);const {add}=useCart();const [added,setAdded]=useState(false);useEffect(()=>{setImg(0);setSelected(0);setQty(1);setAdded(false);},[handle]);if(!p)return <NotFound/>;const v=p.variants[selected]||p.variants[0];const rv=reviewFor(handle);const trio=handle===TRIO.handle;return <>
   <section className="container product-top"><nav className="breadcrumbs"><Link to="/products">All Products</Link> / {p.title}</nav><div className="product-layout"><div className="gallery"><div className="gallery-main"><img src={p.images[img]?.url} alt={p.images[img]?.alt||p.title}/></div><div className="thumbs">{p.images.map((a,i)=><button key={a.url} onClick={()=>setImg(i)} aria-label={"Image "+(i+1)} className={img===i?"active":""}><img src={a.url} alt=""/></button>)}</div></div>
   <div className="product-info"><span className="eyebrow">SAFA BLISS NATURALS</span><h1>{p.title}</h1><Price v={v}/>{rv.length>0&&<a className="rating-link" href="#customer-reviews">★★★★★ {rv.length} customer reviews</a>}
   {p.variants.length>1&&<div className="variant-pills"><label>Choose size</label><div>{p.variants.map((a,i)=><button key={a.id} className={selected===i?"selected":""} onClick={()=>setSelected(i)}>{a.title}</button>)}</div></div>}
   <div className="quantity-line"><label>Quantity</label><div className="qty-control"><button aria-label="Decrease" onClick={()=>setQty(q=>Math.max(1,q-1))}>−</button><span>{qty}</span><button aria-label="Increase" onClick={()=>setQty(q=>Math.min(99,q+1))}>+</button></div></div>
   <button className="btn btn-primary add-cart" onClick={()=>{add(v.id,qty);trackAddToCart(p,v,qty);setAdded(true);}}>{added?"Added to cart ✓":"Add to Cart"}</button>{added&&<Link className="cart-hint" to="/cart">View cart</Link>}
-  <p className="short-description">{snippets(p.descriptionHtml).slice(0,850)}</p><div className="product-promises"><span>✓ Original Safa Bliss product</span><span>✓ Nationwide delivery options</span><span>✓ COD in Karachi</span></div>
+  <p className="short-description">{productGuidance[p.handle]?.summary || snippets(p.descriptionHtml).slice(0,320)}</p><div className="product-promises"><span>✓ Original Safa Bliss product</span><span>✓ Nationwide delivery options</span><span>✓ COD in Karachi</span></div>
   </div></div></section>
+  <ProductBuyingGuide p={p}/>
   {trio&&<>
   <section className="section light"><div className="container"><SectionHeader eyebrow="THE 3-STEP ROUTINE" title="HOW TO USE YOUR HAIR CARE TRIO" desc="Cleanse. Nourish. Activate."/><div className="three-steps">{[
     {n:"01",title:"Cleanse",name:"Miracle Herbs Shampoo",image:"Safa_Bliss_shampoo_product_photo__202608271630.jpg"},
@@ -269,7 +292,22 @@ function AdminDashboard(){
  </section>;
 }
 function ReviewIndex(){return <section className="section container"><SectionHeader title="Customer Reviews" desc="25 published reviews imported from Judge.me. Customer photographs remain on the original review provider pending migration."/><ReviewCards items={reviews}/></section>;}
-function Story(){return <section className="section container story-page"><span className="eyebrow">OUR STORY</span><h1>Rooted in Nature. Crafted with Purpose.</h1><p>Safa Bliss Naturals creates hair, skin and wellness products with a botanical approach to everyday care. Learn more about our full brand story when the original Shopify page content is migrated.</p><Link className="btn btn-primary" to="/products">Explore Products</Link></section>;}
+function Story(){return <>
+ <section className="story-intro"><div className="container story-intro-grid"><div>
+  <span className="eyebrow">THE SAFABLISS STORY · PURE BY NATURE</span>
+  <h1>It Didn't Start in a Laboratory.<br/>It Started at Home.</h1>
+  <p>Safa Bliss began with a question many families know: what can we do when the products we've always trusted no longer feel right for us?</p>
+  <p>One conversation about hair loss inspired us to look more closely at what goes into everyday hair and skin care.</p>
+  <Link to="/products" className="btn btn-primary">Explore Our Products</Link>
+ </div><img src={shopImage("Botanical_composition_on_travert__2K_202607151216.jpg")} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt="Botanical ingredients selected for Safa Bliss Naturals" loading="lazy"/></div></section>
+ <section className="section container"><div className="story-chapters">
+  <article><span>01 / THE BEGINNING</span><h2>A Conversation That Stayed With Us</h2><p>During a client meeting, a passing comment about hair loss and a possible transplant stayed in our minds. Instead of looking for one more bottle, our family began looking for answers.</p></article>
+  <article><span>02 / LEARNING FIRST</span><h2>We Became Students of Botanicals</h2><p>We spoke with experienced herbal practitioners, explored traditional ingredient knowledge, and spent time learning about herbs and oils. We wanted to understand the ingredients before making anything of our own.</p></article>
+  <article><span>03 / MAKING IT PERSONAL</span><h2>Formulas We Would Use Ourselves</h2><p>We began blending and refining ideas with care and patience. That family-led search grew into Safa Bliss Naturals: a Pakistani brand for considered hair, skin and everyday wellness routines.</p></article>
+ </div></section>
+ <section className="story-values section"><div className="container"><span className="eyebrow">WHAT MATTERS TO US</span><h2>Thoughtfully Made. Honestly Presented.</h2><div className="story-values-grid"><div><strong>Traditional botanical knowledge</strong><p>We look closely at why ingredients belong in a routine rather than chasing trends.</p></div><div><strong>Real customer experiences</strong><p>We feature actual feedback and clearly distinguish personal experiences from guaranteed outcomes.</p></div><div><strong>Transparency before promises</strong><p>We believe customers deserve understandable usage guidance and credible information about the products they choose.</p></div></div></div></section>
+ <section className="section container story-next"><span className="eyebrow">CONTINUE THE JOURNEY</span><h2>Find Your Everyday Routine</h2><p>Explore the Miracle Hair Growth Trio or browse our full range of botanical essentials.</p><div className="story-buttons"><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Trio</Link><Link className="btn btn-ghost" to="/products">Shop All Products</Link></div></section>
+ </>;}
 function SimplePage(){const loc=useLocation();const key=loc.pathname.split("/").pop();const names={"shipping-policy":"Shipping Policy","refund-policy":"Returns & Refunds","privacy-policy":"Privacy Policy","terms":"Terms & Conditions",contact:"Contact Us",ingredients:"Our Ingredients"};return <section className="section container simple-page"><h1>{names[key]||"Page"}</h1>{key==="contact"?<p>Email <a href="mailto:hello@safabliss.pk">hello@safabliss.pk</a> for assistance.</p>:<p>We are preserving the approved policy and content from our current website. For up-to-date information, please refer to <a href="https://safabliss.pk" target="_blank" rel="noreferrer">our live Shopify store</a> until this replacement goes live.</p>}</section>;}
 function NotFound(){return <section className="section container"><h1>Page not found</h1><Link className="btn btn-primary" to="/products">Browse products</Link></section>;}
 function Tracking(){

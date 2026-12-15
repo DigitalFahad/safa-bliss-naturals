@@ -168,3 +168,61 @@ body,button,input,select{font-family:'Poppins',sans-serif}
  .google-review-card{padding:18px}
  .google-review-card blockquote{font-size:18px}
 }
+
+/* THG-inspired trust and purchase-confidence improvements */
+.hero-founder-link{display:inline-flex;align-items:center;gap:9px;margin-top:16px;font-size:12px;line-height:1.7;color:#2f624d;text-decoration:underline;text-underline-offset:3px}
+.hero-founder-link span{color:#ab955c}
+.story-intro{background:#f4f0e8;padding:80px 0}
+.story-intro-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:60px}
+.story-intro h1{font-size:clamp(2.5rem,4vw,4.4rem);margin:18px 0 23px}
+.story-intro p{font-size:15px;line-height:1.9;color:#54515a;max-width:540px}
+.story-intro .btn{margin-top:10px}
+.story-intro img{width:100%;height:500px;object-fit:cover;border-radius:8px}
+.story-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.story-chapters article{border-top:2px solid #bca66c;padding:26px 4px}
+.story-chapters article>span{font-size:11px;letter-spacing:.14em;color:#0b694c;font-weight:700}
+.story-chapters h2{font-size:clamp(22px,2vw,30px);margin:18px 0;line-height:1.3}
+.story-chapters p,.story-values p,.story-next p{font-size:14px;line-height:1.9;color:#636068}
+.story-values{background:#ebf0e8}
+.story-values h2{margin:15px 0 34px}
+.story-values-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.story-values-grid>div{background:#fff;padding:26px;border-radius:10px}
+.story-values-grid strong{color:#0b523e;font-size:15px}
+.story-values-grid p{margin:13px 0 0}
+.story-next{text-align:center}.story-next p{max-width:600px;margin:0 auto 22px}.story-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.buying-guide{background:#f3f4ee}
+.buying-guide-head{text-align:center;max-width:700px;margin:0 auto 35px}
+.buying-guide-head h2{margin:12px 0}
+.buying-guide-head>p{font-size:14px;color:#6a6568}
+.buying-guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px}
+.buying-guide-steps,.buying-guide-faq{background:#fff;padding:32px;border-radius:12px;border:1px solid #e7e8dd}
+.buying-guide h3{font-family:'Playfair Display',Georgia,serif;font-size:25px;margin-bottom:20px;color:#123f31}
+.buying-guide-steps ol{padding-left:22px;margin:0 0 18px}
+.buying-guide-steps li{padding:0 0 14px 8px;font-size:13px;line-height:1.8;color:#514c53}
+.guide-caption{font-size:12px;line-height:1.8;color:#706a70}
+.guide-highlight{border-top:1px solid #eae4de;padding-top:17px;display:flex;flex-direction:column;gap:8px}
+.guide-highlight strong{font-size:12px;color:#0b563e}
+.guide-highlight span{font-size:12px;color:#5a575d}
+.buying-guide-faq details{border-bottom:1px solid #ede8e2;padding:13px 0}
+.buying-guide-faq summary{font-size:13px;font-weight:600;cursor:pointer;color:#31363b;line-height:1.5}
+.buying-guide-faq details p{font-size:12px;line-height:1.85;margin:12px 0;color:#66636a}
+.guide-contact{display:inline-block;margin-top:25px;font-size:12px;font-weight:700;color:#0a6347;text-decoration:underline;text-underline-offset:3px}
+.guide-disclaimer{font-size:11px;color:#7a7579;text-align:center;margin:25px auto 0;max-width:760px}
+.faq summary:focus-visible,.buying-guide summary:focus-visible,.btn:focus-visible{outline:3px solid #d2b565;outline-offset:3px}
+@media(max-width:900px){.story-intro-grid{gap:25px}.story-intro img{height:410px}.story-chapters{gap:15px}}
+@media(max-width:700px){
+ .hero-founder-link{font-size:11px;margin-top:15px}
+ .story-intro{padding:42px 0}
+ .story-intro-grid{grid-template-columns:1fr;gap:30px}
+ .story-intro img{height:300px;order:-1}
+ .story-chapters,.story-values-grid{grid-template-columns:1fr;gap:10px}
+ .story-chapters article{padding:24px 0}
+ .buying-guide-grid{grid-template-columns:1fr;gap:15px}
+ .buying-guide-steps,.buying-guide-faq{padding:22px}
+ .buying-guide-head{margin-bottom:22px}
+ .buying-guide h3{font-size:23px}
+ .story-buttons{flex-direction:column}
+ .story-buttons .btn{width:100%}
+ .product-info .add-cart{position:sticky;bottom:10px;z-index:6;box-shadow:0 4px 22px #0b3b2c29}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
