@@ -1,35 +1,36 @@
-# Safa Bliss Naturals — Shopify Replacement (Development)
-Source: official Shopify CSV exports (14 total, 11 active), 25 published Judge.me reviews, original Sense theme reference, live storefront screenshots.
+# Safa Bliss Naturals — Independent Storefront (Pre-launch)
 
-**This branch is a development preview, NOT the production store.** Checkout is disabled, orders and customer data are never collected. Do not connect safabliss.pk or cancel Shopify.
+A brand-specific replacement for the current Shopify storefront. Built with React, Vite, GitHub, Vercel preview hosting, and a dedicated Supabase database project.
 
-## Stack
-- React 19 + Vite 7 + React Router, using existing repository dependencies
-- Product/variant data and published reviews copied from existing Safa Bliss migration files
-- Local cart only; no live inventory, payments or checkout
-- Planned production: Cloudflare Workers + D1 + R2 + Resend, server-side order creation with price/discount/shipping validation
-- This repository is currently public. **Never commit customer exports, order exports, API keys or credentials.**
+## Deployment safety
+**The Shopify site at https://safabliss.pk remains the real store.** The preview includes a noindex directive and ordering is **OFF** unless a guarded server-side configuration explicitly activates it. Do not change production DNS or cancel Shopify before completing end-to-end test orders.
 
-## Run
-npm ci
-npm run dev
-npm run build
+## Implemented
+- 11 active products, variants, local photos, imported 25 Judge.me reviews, and 32 owner-reported Google reviews kept separate.
+- Conversion-focused hero, product search, bundles, product-level advice, founder story, testimonial gallery, ingredient library, contact, customer-care policy drafts, cart, and WhatsApp manual-order enquiry fallback.
+- Responsive pages, route-specific titles, static sitemap preparation and original brand assets locally mirrored in public/media.
+- Server-calculated COD/manual-payment order API, protected API for order administration, validation and mocked regression tests.
+- Supabase project **Safa Bliss Store**, ID `aiimmoiiszuqkjywnkke`, Mumbai; secure `sb_orders` table exists with RLS and no public roles granted.
+- Vercel has `SUPABASE_URL` and `ORDERS_ENABLED=false`. Sensitive database and notification credentials are **not** yet present.
+- `npm run build`, `npm test`; GitHub Actions runs both.
+
+## Still required before accepting online orders
+1. Obtain Supabase project secret key/service role key **inside secure dashboards**. Add as encrypted `SUPABASE_SECRET_KEY` only in Vercel; NEVER put it in code, chat or GitHub.
+2. Verify a transactional sender domain and set `RESEND_API_KEY`, `RESEND_FROM`, and `ORDER_NOTIFY_EMAIL` in Vercel. Set `ADMIN_ACCESS_TOKEN` to a unique cryptographically random 32+ character secret and `IP_HASH_SALT` to another random value.
+3. Confirm exact Karachi and nationwide shipping amounts, free-shipping thresholds, COD restrictions, tax treatment, inventory, and whether the Sum10 welcome voucher should be retained. Configure `SHIPPING_OTHER_PKR` for other-city orders.
+4. Add bot protection and notification retry/operations process; verify successful actual order insert, email, backend retrieval, fulfillment and cancellation using non-customer test data.
+5. Review/approve return and refund rules, privacy, shipping and terms, and validate any product certification displays against actual certificates.
+6. Keep `ORDERS_ENABLED=false` until tests succeed. Never activate this flag merely because the schema exists.
+7. SEO: production needs prerender/SSR or equivalent indexable HTML. Preview noindex must be removed only at production launch. Migrate existing article content before shutting Shopify down. Verify URL redirects and Google Search Console.
+8. Vercel Hobby is for noncommercial usage. Before a commercial production domain, upgrade to appropriate hosting or choose Cloudflare.
+9. Move `safabliss.pk` only after full QA and payment/delivery/fulfillment rehearsal.
 
 ## Routes
-/ /products /collections/:slug /products/:handle /cart /checkout-preview /reviews /our-story /faq
+Home, all-products, collections, 11 product detail URLs, cart, checkout, reviews, our-story, FAQ, contact, ingredients, policy pages, admin and SPA fallback.
 
-## Migration/launch blockers
-1. Independently host the original logo and all product/review images (currently external assets).
-2. Recreate original video testimonials, custom homepage/Trio blocks, About/Our Story and approved policies without fabricated content.
-3. Validate inventory, shipping by city, discount codes (e.g. Sum10), tax and COD/manual payment rules.
-4. Implement backend API and D1 order storage with robust validation, rate limits, bot protection, idempotency, safe retries, authenticated admin access, backups and order emails.
-5. Migrate historical orders/customers securely OFF GitHub. Do not put personally identifiable data in public frontend.
-6. Build server-rendered or prerendered public routes and redirects before migration to preserve SEO. Vite SPA preview is not SEO-equivalent to Shopify.
-7. Review mobile UX, accessibility, page performance, regression tests and secure launch checklist.
-8. Keep Shopify live until full end-to-end test orders have succeeded.
-
-## Deployment
-This is a Vite SPA frontend preview; for temporary Cloudflare Pages static hosting use build command \`npm run build\`, output \`dist\`. Add SPA fallback handling if route refreshing is not working. Do not enable real checkout until API + security are complete.
-
-## Data integrity
-Product prices and variants came from Shopify exports. Product images currently point to Shopify CDN. Review images remain on Judge.me, with no unsupported "verified buyer" badge. The original uploaded product descriptions are displayed as escaped text, not injected as HTML, to avoid XSS.
+## Commands
+```bash
+npm ci
+npm run build
+npm test
+```
