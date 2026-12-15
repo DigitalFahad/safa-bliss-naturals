@@ -3,10 +3,11 @@ import React, { useState, useEffect, useMemo, createContext, useContext } from "
 import { BrowserRouter, Routes, Route, Link, useParams, useLocation, Navigate } from "react-router-dom";
 import products from "../data/sb-catalog.json";
 import reviews from "../data/sb-reviews.json";
+import localMedia from "../data/media-manifest.json";
 import "./storefront.css";
 
-const LOGO = "https://safabliss.pk/cdn/shop/files/SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png?v=1755528943&width=360";
-const shopImage = filename => "https://safabliss.pk/cdn/shop/files/" + encodeURIComponent(filename) + "?width=1000";
+const LOGO = localMedia["SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png"] || "https://safabliss.pk/cdn/shop/files/SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png?v=1755528943&width=360";
+const shopImage = filename => localMedia[filename] || "https://safabliss.pk/cdn/shop/files/" + encodeURIComponent(filename) + "?width=1000";
 const mediaFallback = (event, fallback) => { const img=event.currentTarget; if(img.dataset.fallbackLoaded) return; img.dataset.fallbackLoaded="true"; img.src=fallback; };
 const CUSTOMER_VIDEOS = [
 {name:"Bazil",duration:"2:15",type:"Customer experience",quote:"My hair feels healthier and noticeably stronger.",thumbnail:"Instagram-07-15-2026_04_59_PM.png",url:"https://www.instagram.com/reel/DZ7h-nFtBIm/"},
