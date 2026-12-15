@@ -20,7 +20,7 @@ const ProductDetail = () => {
     }
 
     // WhatsApp Logic
-    const phoneNumber = "923001234567";
+    const phoneNumber = "923350352169";
     const message = `Hi Safa Bliss, I would like to order: ${product.name}`;
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 

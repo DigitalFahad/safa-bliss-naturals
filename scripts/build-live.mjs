@@ -1,0 +1,10 @@
+import {spawnSync} from "node:child_process";
+import {readFile,writeFile} from "node:fs/promises";
+import {productionIndexHtml} from "./production-html.mjs";
+const npm=process.platform==="win32"?"npm.cmd":"npm";
+const result=spawnSync(npm,["run","build"],{stdio:"inherit",env:{...process.env,VITE_PUBLIC_LAUNCH:"true"}});
+if(result.error)throw result.error;
+if(result.status!==0)process.exit(result.status||1);
+const file="dist/index.html";
+await writeFile(file,productionIndexHtml(await readFile(file,"utf8")),"utf8");
+console.log("Cloudflare launch build complete. WhatsApp ordering active; inactive admin and development banner hidden.");
