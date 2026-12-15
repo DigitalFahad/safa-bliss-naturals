@@ -226,3 +226,23 @@ body,button,input,select{font-family:'Poppins',sans-serif}
  .product-info .add-cart{position:sticky;bottom:10px;z-index:6;box-shadow:0 4px 22px #0b3b2c29}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Finished customer-care and ingredient discovery UI */
+.care-head{text-align:center;max-width:700px;margin:0 auto 45px}.care-head h1{margin:15px 0}.care-head p{font-size:14px;color:#69666c;line-height:1.9}
+.care-cards,.care-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.care-cards>a{background:#f3f3ed;border:1px solid #e2dfd5;border-radius:12px;padding:27px;display:flex;flex-direction:column;gap:11px;min-height:245px}
+.care-cards>a>span{font-weight:700;color:#0d674c;font-size:10px;letter-spacing:.2em}
+.care-cards h2{font-size:24px;margin:7px 0}.care-cards strong{font-size:13px;color:#0c533e}
+.care-cards p{font-size:12px;color:#6c656b;line-height:1.7;flex:1}.care-cards b{font-size:12px;color:#0a6248}
+.care-details{grid-template-columns:1fr 1fr;margin:65px auto;padding:30px 5px;border-top:1px solid #ddd8ce;border-bottom:1px solid #ddd8ce}
+.care-details h2{font-size:25px}.care-details p{font-size:13px;color:#615b61;line-height:1.8}
+.care-details a{color:#086247;text-decoration:underline}.care-cta{text-align:center;margin:40px auto;max-width:680px;padding:35px;background:#eef2e9;border-radius:12px}.care-cta p{font-size:13px;line-height:1.9;color:#5c575c}
+.ingredient-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ingredient-library-grid article{display:grid;grid-template-columns:42% 58%;overflow:hidden;border-radius:12px;background:#fff;border:1px solid #e7e1d8;min-height:230px}
+.ingredient-library-grid img{width:100%;height:100%;object-fit:cover}.ingredient-library-grid article>div{padding:22px}
+.ingredient-library-grid h2{font-size:28px;margin:12px 0}.ingredient-library-grid p{font-size:12px;line-height:1.75;color:#68626a}
+.ingredient-library-grid a{font-size:12px;color:#096346;text-decoration:underline}
+.policy-page{max-width:880px}.policy-page h1{margin:20px 0}.policy-page h2{font-size:23px;margin:28px 0 12px}
+.policy-page p{font-size:14px;line-height:1.95;color:#635f63}.policy-warning{margin:40px 0;padding:22px;border-left:3px solid #bca16a;background:#f1f0e8;font-size:13px;line-height:1.8}
+.policy-warning a{color:#075a40;text-decoration:underline}
+@media(max-width:720px){.care-cards,.care-details,.ingredient-library-grid{grid-template-columns:1fr}.care-cards>a{min-height:0}.care-details{gap:10px;margin:35px auto}.ingredient-library-grid article{grid-template-columns:40% 60%;min-height:185px}.ingredient-library-grid article>div{padding:16px}.ingredient-library-grid h2{font-size:24px}.care-cta{padding:26px 20px}}
