@@ -123,8 +123,52 @@ const concern=[
 ];
 function VideoStories({compact=false}){return <div className={"video-grid "+(compact?"video-compact":"")}>{CUSTOMER_VIDEOS.map(v=><a key={v.name} className="video-card" href={v.url} target="_blank" rel="noopener noreferrer" aria-label={"Watch "+v.name+"'s story in a new tab"}><div className="video-thumb"><img src={shopImage(v.thumbnail)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={v.name+" video thumbnail"} loading="lazy"/><span className="video-play">▶</span><span className="video-duration">{v.duration}</span></div><div className="video-details"><strong>{v.name}</strong><small>{v.type}</small><p>“{v.quote}”</p></div></a>)}</div>;}
 function Faq(){return <section className="section light"><div className="container faq"><SectionHeader title="Frequently Asked Questions"/><details><summary>Do you offer Cash on Delivery?</summary><p>Cash on Delivery is available within Karachi. Advance-payment options apply to orders outside Karachi.</p></details><details><summary>Do you ship across Pakistan?</summary><p>Yes, Safa Bliss serves customers across Pakistan. Shipping charges and delivery timelines will be confirmed at checkout.</p></details><details><summary>Can I order without creating an account?</summary><p>The planned checkout supports guest orders with a contact phone number.</p></details><details><summary>Are the products suitable for men and women?</summary><p>Please consult the individual product information for usage recommendations.</p></details></div></section>;}
+// The excerpts below were already featured and attributed to Google reviews
+// on Safa Bliss Naturals' existing Shopify homepage. They are not a live
+// Google Business Profile API feed. Count (32) was supplied by the owner
+// on 15 December 2026; 5.0 rating was displayed by the existing storefront.
+// Keep this independent of the 25 imported Judge.me product reviews.
+const GOOGLE_REVIEW_SUMMARY = {
+  rating: 5.0,
+  count: 32,
+  sourceUrl: "https://www.google.com/search?q=safa+bliss+naturals",
+  reviewLinkIsSearch: true,
+  excerpts: [
+    { id: "google-suleman", name: "Suleman Haroon", quote: "I have already ordered my second batch.", context: "Repeat purchase" },
+    { id: "google-hair", name: "Customer (name not shown)", quote: "my hair became much softer", context: "Shampoo & hair oil" },
+    { id: "google-value", name: "Customer (name not shown)", quote: "These products are affordable and the results are much better.", context: "Value & experience" }
+  ]
+};
+function GoogleReviews({id}){
+ const {rating,count,sourceUrl,excerpts}=GOOGLE_REVIEW_SUMMARY;
+ return <section id={id} className="section google-proof" aria-labelledby="google-reviews-title">
+   <div className="container">
+     <div className="google-proof-head">
+       <div>
+         <span className="eyebrow">CUSTOMER EXPERIENCES ON GOOGLE</span>
+         <h2 id="google-reviews-title">Trusted by Pakistani Families</h2>
+         <p>Read what customers have shared about Safa Bliss Naturals.</p>
+       </div>
+       <a className="google-rating-tile" href={sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={"Find Safa Bliss Naturals reviews on Google, "+rating.toFixed(1)+" stars based on "+count+" reviews"}>
+         <span className="google-brand">Google</span>
+         <strong>{rating.toFixed(1)} <span aria-hidden="true">★★★★★</span></strong>
+         <small>{count} Google reviews</small>
+       </a>
+     </div>
+     <div className="google-review-grid">
+       {excerpts.map(r=><article className="google-review-card" key={r.id}>
+         <div className="google-review-card-top"><span className="google-review-source">Google review excerpt</span><span className="google-review-context">{r.context}</span></div>
+         <blockquote>“{r.quote}”</blockquote>
+         <div className="google-review-card-bottom"><strong>{r.name}</strong><span>Customer feedback</span></div>
+       </article>)}
+     </div>
+     <p className="google-review-note">Review excerpts previously featured on our original website. Google review count may change over time.</p>
+     <div className="centered"><a className="btn btn-ghost" href={sourceUrl} target="_blank" rel="noopener noreferrer">Find Our Reviews on Google <span aria-hidden="true">↗</span></a></div>
+   </div>
+ </section>;
+}
 function Home(){
- const unique=[...new Map(reviews.filter(r=>r.body).map(r=>[r.body,r])).values()];
+ 
  const chosen=["miracle-hair-growth-trio","natural-hair-growth-shampoo-with-amla-reetha-shikakai-200ml","natural-hair-growth-oil-with-amla-coconut-argan-miracle-200ml","safa-bliss-hair-growth-serum"].map(byHandle);
  const v=TRIO.variants[0],saving=v.compareAtPkr>v.pricePkr?v.compareAtPkr-v.pricePkr:0;
  return <>
@@ -133,13 +177,13 @@ function Home(){
    <span className="eyebrow">PURE BY NATURE</span>
    <h1>Nature, Perfected for Everyday Care</h1>
    <p className="hero-description">Discover our botanical hair care routine, thoughtfully crafted to cleanse, nourish and care for healthier-looking hair.</p>
-   <div className="hero-deal"><span className="hero-deal-label">MIRACLE HAIR GROWTH TRIO</span><div className="hero-deal-price"><strong>{money(v.pricePkr)}</strong>{saving>0&&<><s>{money(v.compareAtPkr)}</s><span className="hero-savings">Save {money(saving)}</span></>}</div><span className="hero-routine">Cleanse · Nourish · Activate</span></div>
+   <div className="hero-deal"><span className="hero-deal-label">MIRACLE HAIR GROWTH TRIO</span><div className="hero-deal-price"><strong>{money(v.pricePkr)}</strong>{saving>0&&<><s>{money(v.compareAtPkr)}</s><span className="hero-savings">Save {money(saving)}</span></>}</div><span className="hero-routine">Cleanse · Nourish · Activate</span></div><a className="hero-google-link" href={GOOGLE_REVIEW_SUMMARY.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Find Safa Bliss reviews on Google"><span aria-hidden="true">★★★★★</span> <strong>5.0 on Google</strong> <small>32 reviews · View on Google ↗</small></a>
    <div className="hero-buttons"><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Hair Growth Trio</Link><Link className="btn btn-ghost" to="/products">Shop All Products</Link></div>
   </div>
   <Link className="hero-image-link" to={"/products/"+TRIO.handle} aria-label="Shop Miracle Hair Growth Trio"><img className="hero-photo" src={shopImage("SafaBlissNaturals_Hero_Image.png")} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt="Safa Bliss botanical hair care products"/></Link>
   </div>
  </section>
- <div className="container trust-bar"><span>✧ Botanical care</span><span>★ 25 published customer reviews</span><span>▣ COD in Karachi</span><span>↗ Nationwide delivery</span></div>
+ <div className="container trust-bar"><span>✧ Botanical care</span><a href={GOOGLE_REVIEW_SUMMARY.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Find our 32 reviews on Google">★ 5.0 on Google · 32 reviews <span aria-hidden="true">↗</span></a><span>▣ COD in Karachi</span><span>↗ Nationwide delivery</span></div>
  <section className="section container shop-concerns" id="shop-by-concern">
   <SectionHeader title="Shop By Concern" desc="Find a starting point for your hair, skin or wellness routine."/>
   <div className="concern-grid">{concern.map(([title,slug,handle,file])=><Link key={title} to={"/products/"+handle} aria-label={"Explore "+title+" products"}><img src={shopImage(file)} onError={e=>mediaFallback(e,byHandle(handle).images[0].url)} alt={title} loading="lazy"/><span>{title}</span></Link>)}</div>
@@ -149,12 +193,7 @@ function Home(){
   <Grid list={chosen}/>
   <div className="centered"><Link className="btn btn-ghost" to="/products">View All Products</Link></div>
  </div></section>
- <section className="section light customer-proof"><div className="container">
-  <SectionHeader title="Trusted by Pakistani Families" desc="Real customer experiences, published through Judge.me."/>
-  <div className="rating-line"><span>★★★★★</span><strong>5.0 / 5</strong><small>Across 25 published customer reviews</small></div>
-  <ReviewCards items={unique.slice(0,3)}/>
-  <div className="centered"><Link className="btn btn-primary" to="/reviews">Read Customer Reviews</Link></div>
- </div></section>
+ <GoogleReviews id="google-reviews"/>
  <section className="section light"><div className="container"><SectionHeader title="Real Stories. Real Results." desc="Hear directly from people who have shared their Safa Bliss experiences."/><VideoStories/></div></section>
  <section className="section container story-split"><div><span className="eyebrow">OUR STORY</span><h2>Rooted in Nature.<br/>Crafted with Purpose.</h2><p>We create botanical hair, skin and wellness products informed by traditional ingredient knowledge and a commitment to everyday care.</p><Link className="btn btn-primary" to="/our-story">Discover Our Story</Link></div><img src={shopImage("Botanical_composition_on_travert__2K_202607151216.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Botanical ingredients and Safa Bliss brand story" loading="lazy"/></section>
  <section className="section light"><div className="container"><SectionHeader title="Powered by Nature" desc="Explore the botanical ingredients featured across our formulas."/><div className="ingredient-grid">{INGREDIENTS.map(x=><div key={x.name} className="ingredient-card"><img src={shopImage(x.image)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={x.name+" natural botanical ingredient"} loading="lazy"/><h3>{x.name}</h3><p>{x.benefit}</p></div>)}</div></div></section>

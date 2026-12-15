@@ -124,3 +124,47 @@ body,button,input,select{font-family:'Poppins',sans-serif}
  .product-card .sale-tag{font-size:9px}
  .customer-proof .review-card{min-height:0}
 }
+
+/* Independent Google social proof. Do not mix with Judge.me ratings. */
+.hero-google-link{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px;color:#144e39;font-size:12px;line-height:1.4}
+.hero-google-link>span{color:#c99b30;letter-spacing:1.5px;font-size:15px}
+.hero-google-link strong{font-weight:700}
+.hero-google-link small{font-size:11px;color:#6e676b}
+.hero-google-link:hover small{text-decoration:underline}
+.trust-bar a{color:var(--green);text-decoration:none}
+.trust-bar a:hover{text-decoration:underline}
+.google-proof{background:#f4f2ed}
+.google-proof-head{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-bottom:26px}
+.google-proof-head h2{margin:8px 0 10px}
+.google-proof-head p{font-size:13px;color:#67656a;line-height:1.7;margin:0}
+.google-rating-tile{background:#fff;border-radius:14px;min-width:190px;padding:16px 20px;text-align:center;display:flex;flex-direction:column;gap:5px;border:1px solid #e6e4dc}
+.google-rating-tile:hover{box-shadow:0 7px 18px #064e3e12}
+.google-brand{font-weight:700;color:#4285f4;font-size:16px;letter-spacing:-.04em}
+.google-rating-tile strong{font-size:22px;color:#263b32}
+.google-rating-tile strong span{font-size:13px;letter-spacing:0;color:#d0a337}
+.google-rating-tile small{font-size:11px;color:#656466}
+.google-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.google-review-card{display:flex;flex-direction:column;min-height:220px;background:#fff;padding:24px;border-radius:12px;border:1px solid #ece7df;box-shadow:0 5px 20px #174b3410}
+.google-review-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.google-review-source{font-size:11px;color:#0b6c4d;font-weight:700}
+.google-review-context{font-size:10px;color:#8f8071;background:#f8f5ee;padding:5px 8px;border-radius:10px}
+.google-review-card blockquote{margin:26px 0 20px;font-family:'Playfair Display',Georgia,serif;font-size:clamp(17px,1.6vw,21px);line-height:1.5;color:#2f3031;flex:1}
+.google-review-card-bottom{border-top:1px solid #efebe4;padding-top:13px;display:flex;flex-direction:column;gap:3px}
+.google-review-card-bottom strong{font-size:12px;color:#254c39}
+.google-review-card-bottom span{font-size:10px;color:#767377}
+.google-review-note{font-size:11px;line-height:1.6;color:#817d7e;text-align:center;margin:22px auto 0;max-width:780px}
+.google-proof .centered{margin-top:22px}
+@media(max-width:700px){
+ .google-proof-head{flex-direction:column;align-items:flex-start;gap:16px}
+ .google-proof-head h2{font-size:28px}
+ .google-rating-tile{min-width:0;width:100%;max-width:240px}
+ .google-review-grid{grid-template-columns:1fr;gap:12px}
+ .google-review-card{min-height:0;padding:22px}
+ .google-review-card blockquote{font-size:20px;margin:20px 0}
+ .hero-google-link{margin-top:15px}
+ .google-proof .btn{width:100%;text-align:center}
+}
+@media(min-width:701px) and (max-width:900px){
+ .google-review-card{padding:18px}
+ .google-review-card blockquote{font-size:18px}
+}
