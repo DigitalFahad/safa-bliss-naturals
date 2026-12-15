@@ -1,9 +1,10 @@
 
 import React, { useState, useEffect, useMemo, createContext, useContext } from "react";
-import { BrowserRouter, Routes, Route, Link, useParams, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useParams, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import products from "../data/sb-catalog.json";
 import reviews from "../data/sb-reviews.json";
 import localMedia from "../data/media-manifest.json";
+import { initTracking, trackPageView, trackViewContent, trackAddToCart, trackCheckoutStart, trackPurchase, trackSearch } from "./analytics.js";
 import "./storefront.css";
 
 const LOGO = localMedia["SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png"] || "https://safabliss.pk/cdn/shop/files/SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png?v=1755528943&width=360";
@@ -46,18 +47,35 @@ function CartProvider({children}) {
 const useCart=()=>useContext(Ctx);
 function Logo({big=false}) { return <Link to="/" className={"logo-link "+(big?"logo-large":"")} aria-label="Safa Bliss Naturals home"><img src={LOGO} alt="Safa Bliss Naturals — Pure by Nature" /></Link>; }
 function Header(){
-  const [open,setOpen]=useState(false), {count}=useCart(), loc=useLocation();
-  useEffect(()=>setOpen(false),[loc.pathname]);
+  const [open,setOpen]=useState(false),[showSearch,setShowSearch]=useState(false),[search,setSearch]=useState("");
+  const {count}=useCart(), loc=useLocation(), navigate=useNavigate();
+  useEffect(()=>{setOpen(false);setShowSearch(false)},[loc.pathname]);
+  function submitSearch(e){e.preventDefault();const q=search.trim();if(!q){navigate("/products");return}trackSearch(q);navigate("/products?q="+encodeURIComponent(q));setShowSearch(false)}
+  const matches=search.trim().length>1?products.filter(p=>p.title.toLowerCase().includes(search.trim().toLowerCase())).slice(0,4):[];
   return <>
-    <div className="preview-strip">Private development preview — ordering is not active</div>
+    <div className="preview-strip">Preview website — ordering is not yet active</div>
+    <div className="announcement-bar">Botanical hair &amp; skin care <span aria-hidden="true">·</span> Cash on Delivery in Karachi <span aria-hidden="true">·</span> Nationwide delivery</div>
     <header className="site-header"><div className="container header-inner">
       <Logo/>
       <nav className={"main-nav "+(open?"expanded":"")} aria-label="Main navigation">
         <Link to="/">Home</Link>{categories.map(c=><Link key={c.slug} to={"/collections/"+c.slug}>{c.title}</Link>)}
         <Link to="/products">All Products</Link><Link to="/our-story">Our Story</Link>
       </nav>
-      <div className="header-actions"><Link to="/products" aria-label="Shop products" className="search-shortcut">⌕</Link><Link to="/cart" aria-label={"Cart with "+count+" items"} className="cart-icon">♧<span className="cart-count">{count}</span></Link><button className="menu-toggle" onClick={()=>setOpen(v=>!v)} aria-label="Toggle menu" aria-expanded={open}>☰</button></div>
-    </div></header>
+      <div className="header-actions">
+        <button type="button" className="search-toggle" onClick={()=>setShowSearch(v=>!v)} aria-label="Search products" aria-expanded={showSearch} aria-controls="product-search-panel">⌕</button>
+        <Link to="/cart" aria-label={"Cart with "+count+" items"} className="cart-icon"><span aria-hidden="true">♧</span><span className="cart-count">{count}</span></Link>
+        <button className="menu-toggle" onClick={()=>setOpen(v=>!v)} aria-label="Toggle menu" aria-expanded={open}>☰</button>
+      </div>
+    </div>
+    {showSearch&&<div id="product-search-panel" className="search-panel">
+      <form className="container search-form" onSubmit={submitSearch}>
+        <label htmlFor="site-search">Find your Safa Bliss product</label>
+        <div className="search-input-line"><input id="site-search" autoFocus placeholder="Search shampoo, oil, serum…" value={search} onChange={e=>setSearch(e.target.value)}/><button className="btn btn-primary" type="submit">Search</button></div>
+        {matches.length>0&&<div className="search-suggestions" aria-label="Product suggestions">{matches.map(p=><Link to={"/products/"+p.handle} key={p.handle}><img src={p.images[0]?.url} alt=""/><span>{p.title}</span><strong>{money(p.variants[0].pricePkr)}</strong></Link>)}</div>}
+        {search.trim().length>1&&matches.length===0&&<p className="search-no-results">No matching products. Try “hair” or “soap”.</p>}
+      </form>
+    </div>}
+    </header>
   </>;
 }
 function Footer() {return <footer className="footer">
@@ -71,11 +89,29 @@ function Footer() {return <footer className="footer">
   <div className="container footer-signoff">Crafted with Nature.<br/>Trusted by Families.</div><div className="container footer-bottom">© {new Date().getFullYear()} Safa Bliss Naturals · Development preview</div>
 </footer>;}
 function Price({v}){return <div className="price"><strong>{money(v.pricePkr)}</strong>{v.compareAtPkr>v.pricePkr&&<s>{money(v.compareAtPkr)}</s>}</div>;}
-function Card({p}){const v=p.variants[0];return <article className="product-card"><Link to={"/products/"+p.handle} className="product-image"><img src={p.images[0]?.url} alt={p.images[0]?.alt||p.title} loading="lazy"/>{v.compareAtPkr>v.pricePkr&&<span className="sale-tag">Sale</span>}</Link><div className="product-card-copy"><Link to={"/products/"+p.handle}>{p.title}</Link><Price v={v}/></div></article>;}
+function Card({p}){
+ const v=p.variants[0],{add}=useCart(),[added,setAdded]=useState(false),n=reviewFor(p.handle).length;
+ const saving=v.compareAtPkr>v.pricePkr?v.compareAtPkr-v.pricePkr:0;
+ function addQuick(){add(v.id,1);trackAddToCart(p,v,1);setAdded(true)}
+ return <article className="product-card">
+  <Link to={"/products/"+p.handle} className="product-image">
+   <img src={p.images[0]?.url} alt={p.images[0]?.alt||p.title} loading="lazy"/>
+   {saving>0&&<span className="sale-tag">Save {money(saving)}</span>}
+  </Link>
+  <div className="product-card-copy">
+   {n>0&&<div className="card-rating" aria-label={"5 out of 5 stars, "+n+" published reviews"}><span>★★★★★</span><small>({n})</small></div>}
+   <Link className="card-title" to={"/products/"+p.handle}>{p.title}</Link>
+   <Price v={v}/>
+   {p.variants.length===1?<button type="button" className={"card-quick-add "+(added?"added":"")} onClick={addQuick}>{added?"Added to Cart ✓":"+ Add to Cart"}</button>:
+   <Link className="card-quick-add card-options" to={"/products/"+p.handle}>Choose Size</Link>}
+   {added&&<Link className="card-view-cart" to="/cart">View cart</Link>}
+  </div>
+ </article>;
+}
 function Grid({list}){return <div className="product-grid">{list.map(p=><Card p={p} key={p.handle}/>)}</div>;}
 function SectionHeader({eyebrow,title,desc}){return <div className="section-head">{eyebrow&&<span className="eyebrow">{eyebrow}</span>}<h2>{title}</h2>{desc&&<p>{desc}</p>}</div>;}
 function ReviewCards({items}){return <div className="review-grid">{items.map(r=><article key={r.id} className="review-card"><div className="stars" aria-label={r.rating+" out of 5 stars"}>{"★".repeat(r.rating)}</div><p>“{r.body}”</p><small>{r.name} · Customer review</small>{r.images?.[0]&&<img className="review-photo" src={r.images[0]} alt="Customer-submitted review photo" loading="lazy"/>}</article>)}</div>;}
-function Promo(){return <div className="promo container"><img src={TRIO.images[0].url} alt="Miracle Hair Growth Trio"/><div><h2>READY TO START YOUR<br/>3-STEP HAIR ROUTINE?</h2><p>Cleanse. Nourish. Activate.</p><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Trio</Link></div></div>;}
+function Promo(){return <div className="promo container"><img src={TRIO.images[0].url} alt="Miracle Hair Growth Trio"/><div><h2>READY TO START YOUR<br/>3-STEP HAIR ROUTINE?</h2><p>Cleanse. Nourish. Activate. · <strong>{money(TRIO.variants[0].pricePkr)}</strong></p><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Hair Growth Trio</Link></div></div>;}
 const concern=[
 ["Hair Fall Control","hair-care","natural-hair-growth-oil-with-amla-coconut-argan-miracle-200ml","Hair_Fall_Control.jpg"],
 ["Hair Growth","hair-care","miracle-hair-growth-trio","Hair_Growth.jpg"],
@@ -87,26 +123,53 @@ const concern=[
 ];
 function VideoStories({compact=false}){return <div className={"video-grid "+(compact?"video-compact":"")}>{CUSTOMER_VIDEOS.map(v=><a key={v.name} className="video-card" href={v.url} target="_blank" rel="noopener noreferrer" aria-label={"Watch "+v.name+"'s story in a new tab"}><div className="video-thumb"><img src={shopImage(v.thumbnail)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={v.name+" video thumbnail"} loading="lazy"/><span className="video-play">▶</span><span className="video-duration">{v.duration}</span></div><div className="video-details"><strong>{v.name}</strong><small>{v.type}</small><p>“{v.quote}”</p></div></a>)}</div>;}
 function Faq(){return <section className="section light"><div className="container faq"><SectionHeader title="Frequently Asked Questions"/><details><summary>Do you offer Cash on Delivery?</summary><p>Cash on Delivery is available within Karachi. Advance-payment options apply to orders outside Karachi.</p></details><details><summary>Do you ship across Pakistan?</summary><p>Yes, Safa Bliss serves customers across Pakistan. Shipping charges and delivery timelines will be confirmed at checkout.</p></details><details><summary>Can I order without creating an account?</summary><p>The planned checkout supports guest orders with a contact phone number.</p></details><details><summary>Are the products suitable for men and women?</summary><p>Please consult the individual product information for usage recommendations.</p></details></div></section>;}
-function Home(){const unique=[...new Map(reviews.filter(r=>r.body).map(r=>[r.body,r])).values()];return <>
-  <section className="hero"><div className="container hero-inner"><div><span className="eyebrow">PURE BY NATURE</span><h1>Nature, Perfected for Everyday Care</h1><p>Thoughtfully crafted botanical formulations for healthier hair, radiant skin and everyday wellness.</p><div className="hero-buttons"><Link className="btn btn-primary" to="/products">Shop Now</Link><Link className="btn btn-ghost" to={"/products/"+TRIO.handle}>Explore the Hair Growth Trio</Link></div></div><Link to={"/products/"+TRIO.handle}><img className="hero-photo" src={shopImage("SafaBlissNaturals_Hero_Image.png")} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt="Safa Bliss natural hair and skin care collection" /></Link></div></section>
-  <div className="container trust-bar"><span>✧ Botanical ingredients</span><span>◇ Proudly made in Pakistan</span><span>▣ Cash on Delivery in Karachi</span><span>↗ Nationwide shipping</span></div>
-  <section className="section container"><SectionHeader title="Shop By Concern"/><div className="concern-grid">{concern.map(([title,slug,handle,file])=><Link key={title} to={"/collections/"+slug}><img src={shopImage(file)} onError={e=>mediaFallback(e,byHandle(handle).images[0].url)} alt="" loading="lazy"/><span>{title}</span></Link>)}</div></section>
-  <section className="section light"><div className="container"><SectionHeader title="Trusted by Pakistani Families" desc="Real experiences from customers who have shared their Safa Bliss reviews."/><div className="rating-line"><span>★★★★★</span><strong>5.0 / 5</strong><small>Based on 25 published Judge.me reviews</small></div><ReviewCards items={unique.slice(0,3)}/><div className="centered"><Link className="btn btn-primary" to="/reviews">Read Customer Reviews</Link></div></div></section>
-  <section className="section container"><SectionHeader title="Our Most Loved Products"/><Grid list={["anti-acne-soap-natural-neem-turmeric-moringa-herbal-bar","safa-bliss-hair-growth-serum","hair-revival-superfood","natural-hair-growth-oil-with-amla-coconut-argan-miracle-200ml"].map(byHandle)}/></section>
-  <section className="section light"><div className="container"><SectionHeader title="Real Stories. Real Results." desc="Hear directly from people who have shared their Safa Bliss experiences."/><VideoStories/></div></section>
-  <section className="section container story-split"><div><span className="eyebrow">OUR STORY</span><h2>Rooted in Nature.<br/>Crafted with Purpose.</h2><p>We create botanical hair, skin and wellness products informed by traditional ingredient knowledge and a commitment to everyday care.</p><Link className="btn btn-primary" to="/our-story">Discover Our Story</Link></div><img src={shopImage("Botanical_composition_on_travert__2K_202607151216.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Botanical ingredients and Safa Bliss brand story" loading="lazy"/></section>
-  <section className="section light"><div className="container"><SectionHeader title="Powered by Nature" desc="Explore the botanical ingredients featured across our formulas."/><div className="ingredient-grid">{INGREDIENTS.map(x=><div key={x.name} className="ingredient-card"><img src={shopImage(x.image)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={x.name+" natural botanical ingredient"} loading="lazy"/><h3>{x.name}</h3><p>{x.benefit}</p></div>)}</div></div></section>
-  <section className="routine"><div className="container routine-inner"><img src={shopImage("Luxury_cosmetic_product_arrangement_2K_202607151259.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Complete Safa Bliss hair care routine" loading="lazy"/><div><span className="eyebrow">BOTANICAL ROUTINE</span><h2>Your Complete Hair Care Routine</h2><p>Four essentials: Shampoo, Hair Oil, Serum and Superfood.</p>{["Cleanse — Miracle Herbs Shampoo","Nourish — Miracle Hair Oil","Strengthen — Hair Growth Serum","Support — Hair Revival Superfood"].map((a,i)=><p key={a} className="routine-step"><b>{i+1}</b>{a}</p>)}<Link className="btn btn-gold" to={"/products/"+byHandle("miracle-hair-series").handle}>Explore the Complete Series</Link></div></div></section>
-  <Faq/><Promo/>
-</>;}
-function Catalog({slug}){const [sort,setSort]=useState("featured"),[query,setQuery]=useState("");let list=products.filter(p=>!slug||p.collections.includes(slug));list=list.filter(p=>p.title.toLowerCase().includes(query.toLowerCase()));if(sort==="az")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="price-asc")list.sort((a,b)=>a.variants[0].pricePkr-b.variants[0].pricePkr);if(sort==="price-desc")list.sort((a,b)=>b.variants[0].pricePkr-a.variants[0].pricePkr);return <><div className="collection-heading"><div className="container"><h1>{categories.find(x=>x.slug===slug)?.title||"Products"}</h1></div></div><section className="container section catalog-section"><div className="filter-bar"><label>Search products <input placeholder="Search by name" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Sort by <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Alphabetically, A–Z</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label><span>{list.length} products</span></div><Grid list={list}/>{!list.length&&<p>No products match your search.</p>}</section><Promo/></>;}
+function Home(){
+ const unique=[...new Map(reviews.filter(r=>r.body).map(r=>[r.body,r])).values()];
+ const chosen=["miracle-hair-growth-trio","natural-hair-growth-shampoo-with-amla-reetha-shikakai-200ml","natural-hair-growth-oil-with-amla-coconut-argan-miracle-200ml","safa-bliss-hair-growth-serum"].map(byHandle);
+ const v=TRIO.variants[0],saving=v.compareAtPkr>v.pricePkr?v.compareAtPkr-v.pricePkr:0;
+ return <>
+ <section className="hero">
+  <div className="container hero-inner"><div className="hero-copy">
+   <span className="eyebrow">PURE BY NATURE</span>
+   <h1>Nature, Perfected for Everyday Care</h1>
+   <p className="hero-description">Discover our botanical hair care routine, thoughtfully crafted to cleanse, nourish and care for healthier-looking hair.</p>
+   <div className="hero-deal"><span className="hero-deal-label">MIRACLE HAIR GROWTH TRIO</span><div className="hero-deal-price"><strong>{money(v.pricePkr)}</strong>{saving>0&&<><s>{money(v.compareAtPkr)}</s><span className="hero-savings">Save {money(saving)}</span></>}</div><span className="hero-routine">Cleanse · Nourish · Activate</span></div>
+   <div className="hero-buttons"><Link className="btn btn-primary" to={"/products/"+TRIO.handle}>Explore the Hair Growth Trio</Link><Link className="btn btn-ghost" to="/products">Shop All Products</Link></div>
+  </div>
+  <Link className="hero-image-link" to={"/products/"+TRIO.handle} aria-label="Shop Miracle Hair Growth Trio"><img className="hero-photo" src={shopImage("SafaBlissNaturals_Hero_Image.png")} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt="Safa Bliss botanical hair care products"/></Link>
+  </div>
+ </section>
+ <div className="container trust-bar"><span>✧ Botanical care</span><span>★ 25 published customer reviews</span><span>▣ COD in Karachi</span><span>↗ Nationwide delivery</span></div>
+ <section className="section container shop-concerns" id="shop-by-concern">
+  <SectionHeader title="Shop By Concern" desc="Find a starting point for your hair, skin or wellness routine."/>
+  <div className="concern-grid">{concern.map(([title,slug,handle,file])=><Link key={title} to={"/products/"+handle} aria-label={"Explore "+title+" products"}><img src={shopImage(file)} onError={e=>mediaFallback(e,byHandle(handle).images[0].url)} alt={title} loading="lazy"/><span>{title}</span></Link>)}</div>
+ </section>
+ <section className="section bestsellers"><div className="container">
+  <SectionHeader eyebrow="SHOP THE ROUTINE" title="Our Most Loved Products" desc="From complete hair care kits to everyday botanical essentials."/>
+  <Grid list={chosen}/>
+  <div className="centered"><Link className="btn btn-ghost" to="/products">View All Products</Link></div>
+ </div></section>
+ <section className="section light customer-proof"><div className="container">
+  <SectionHeader title="Trusted by Pakistani Families" desc="Real customer experiences, published through Judge.me."/>
+  <div className="rating-line"><span>★★★★★</span><strong>5.0 / 5</strong><small>Across 25 published customer reviews</small></div>
+  <ReviewCards items={unique.slice(0,3)}/>
+  <div className="centered"><Link className="btn btn-primary" to="/reviews">Read Customer Reviews</Link></div>
+ </div></section>
+ <section className="section light"><div className="container"><SectionHeader title="Real Stories. Real Results." desc="Hear directly from people who have shared their Safa Bliss experiences."/><VideoStories/></div></section>
+ <section className="section container story-split"><div><span className="eyebrow">OUR STORY</span><h2>Rooted in Nature.<br/>Crafted with Purpose.</h2><p>We create botanical hair, skin and wellness products informed by traditional ingredient knowledge and a commitment to everyday care.</p><Link className="btn btn-primary" to="/our-story">Discover Our Story</Link></div><img src={shopImage("Botanical_composition_on_travert__2K_202607151216.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Botanical ingredients and Safa Bliss brand story" loading="lazy"/></section>
+ <section className="section light"><div className="container"><SectionHeader title="Powered by Nature" desc="Explore the botanical ingredients featured across our formulas."/><div className="ingredient-grid">{INGREDIENTS.map(x=><div key={x.name} className="ingredient-card"><img src={shopImage(x.image)} onError={e=>mediaFallback(e,TRIO.images[0].url)} alt={x.name+" natural botanical ingredient"} loading="lazy"/><h3>{x.name}</h3><p>{x.benefit}</p></div>)}</div></div></section>
+ <section className="routine"><div className="container routine-inner"><img src={shopImage("Luxury_cosmetic_product_arrangement_2K_202607151259.jpg")} onError={e=>mediaFallback(e,byHandle("miracle-hair-series").images[0].url)} alt="Complete Safa Bliss hair care routine" loading="lazy"/><div><span className="eyebrow">BOTANICAL ROUTINE</span><h2>Your Complete Hair Care Routine</h2><p>Four essentials: Shampoo, Hair Oil, Serum and Superfood.</p>{["Cleanse — Miracle Herbs Shampoo","Nourish — Miracle Hair Oil","Strengthen — Hair Growth Serum","Support — Hair Revival Superfood"].map((a,i)=><p key={a} className="routine-step"><b>{i+1}</b>{a}</p>)}<Link className="btn btn-gold" to={"/products/"+byHandle("miracle-hair-series").handle}>Explore the Complete Series</Link></div></div></section>
+ <Faq/><Promo/>
+ </>;
+}
+function Catalog({slug}){const [params,setParams]=useSearchParams(),[sort,setSort]=useState("featured"),query=params.get("q")||"";let list=products.filter(p=>!slug||p.collections.includes(slug));list=list.filter(p=>p.title.toLowerCase().includes(query.toLowerCase()));if(sort==="az")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="price-asc")list.sort((a,b)=>a.variants[0].pricePkr-b.variants[0].pricePkr);if(sort==="price-desc")list.sort((a,b)=>b.variants[0].pricePkr-a.variants[0].pricePkr);return <><div className="collection-heading"><div className="container"><h1>{categories.find(x=>x.slug===slug)?.title||"Products"}</h1></div></div><section className="container section catalog-section"><div className="filter-bar"><label>Search products <input placeholder="Search by name" value={query} onChange={e=>{const next=new URLSearchParams(params);const q=e.target.value;if(q)next.set("q",q);else next.delete("q");setParams(next,{replace:true})}}/></label><label>Sort by <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Alphabetically, A–Z</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label><span>{list.length} products</span></div><Grid list={list}/>{!list.length&&<p>No products match your search.</p>}</section><Promo/></>;}
 function CollectionPage(){const {slug}=useParams();return categories.some(x=>x.slug===slug)?<Catalog key={slug} slug={slug}/>:<NotFound/>;}
 function Product(){const {handle}=useParams();const p=byHandle(handle);const [img,setImg]=useState(0),[selected,setSelected]=useState(0),[qty,setQty]=useState(1);const {add}=useCart();const [added,setAdded]=useState(false);useEffect(()=>{setImg(0);setSelected(0);setQty(1);setAdded(false);},[handle]);if(!p)return <NotFound/>;const v=p.variants[selected]||p.variants[0];const rv=reviewFor(handle);const trio=handle===TRIO.handle;return <>
   <section className="container product-top"><nav className="breadcrumbs"><Link to="/products">All Products</Link> / {p.title}</nav><div className="product-layout"><div className="gallery"><div className="gallery-main"><img src={p.images[img]?.url} alt={p.images[img]?.alt||p.title}/></div><div className="thumbs">{p.images.map((a,i)=><button key={a.url} onClick={()=>setImg(i)} aria-label={"Image "+(i+1)} className={img===i?"active":""}><img src={a.url} alt=""/></button>)}</div></div>
   <div className="product-info"><span className="eyebrow">SAFA BLISS NATURALS</span><h1>{p.title}</h1><Price v={v}/>{rv.length>0&&<a className="rating-link" href="#customer-reviews">★★★★★ {rv.length} customer reviews</a>}
   {p.variants.length>1&&<div className="variant-pills"><label>Choose size</label><div>{p.variants.map((a,i)=><button key={a.id} className={selected===i?"selected":""} onClick={()=>setSelected(i)}>{a.title}</button>)}</div></div>}
   <div className="quantity-line"><label>Quantity</label><div className="qty-control"><button aria-label="Decrease" onClick={()=>setQty(q=>Math.max(1,q-1))}>−</button><span>{qty}</span><button aria-label="Increase" onClick={()=>setQty(q=>Math.min(99,q+1))}>+</button></div></div>
-  <button className="btn btn-primary add-cart" onClick={()=>{add(v.id,qty);setAdded(true);}}>{added?"Added to cart ✓":"Add to Cart"}</button>{added&&<Link className="cart-hint" to="/cart">View cart</Link>}
+  <button className="btn btn-primary add-cart" onClick={()=>{add(v.id,qty);trackAddToCart(p,v,qty);setAdded(true);}}>{added?"Added to cart ✓":"Add to Cart"}</button>{added&&<Link className="cart-hint" to="/cart">View cart</Link>}
   <p className="short-description">{snippets(p.descriptionHtml).slice(0,850)}</p><div className="product-promises"><span>✓ Original Safa Bliss product</span><span>✓ Nationwide delivery options</span><span>✓ COD in Karachi</span></div>
   </div></div></section>
   {trio&&<>
@@ -134,7 +197,7 @@ function CheckoutPreview(){
  const shipping=subtotal>=status.freeShippingThresholdPkr?0:(karachi?status.karachiShippingPkr:status.otherCityShippingPkr);
  const update=(k,v)=>setForm(s=>({...s,[k]:v}));
  async function submit(e){e.preventDefault();if(!canOrder||pending)return;setPending(true);setError("");
-  try{const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,paymentMethod:karachi?"cod":"manual_advance",idempotencyKey:requestId,items:cart.map(l=>({variantId:l.id,quantity:l.qty})),website:""})});const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||"Could not record order");setSuccess(data.orderNumber);clear();setRequestId(crypto.randomUUID())}
+  try{const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,paymentMethod:karachi?"cod":"manual_advance",idempotencyKey:requestId,items:cart.map(l=>({variantId:l.id,quantity:l.qty})),website:""})});const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||"Could not record order");setSuccess(data.orderNumber);trackPurchase(data.orderNumber,cart,subtotal+shipping);clear();setRequestId(crypto.randomUUID())}
   catch(e){setError(e.message||"Could not save order")}finally{setPending(false)}
  }
  if(success)return <section className="container section order-success"><h1>Thank you for your order</h1><p>Order <strong>#{success}</strong> was recorded. Our team will contact you to confirm delivery details.</p><Link className="btn btn-primary" to="/products">Continue shopping</Link></section>;
@@ -170,5 +233,16 @@ function ReviewIndex(){return <section className="section container"><SectionHea
 function Story(){return <section className="section container story-page"><span className="eyebrow">OUR STORY</span><h1>Rooted in Nature. Crafted with Purpose.</h1><p>Safa Bliss Naturals creates hair, skin and wellness products with a botanical approach to everyday care. Learn more about our full brand story when the original Shopify page content is migrated.</p><Link className="btn btn-primary" to="/products">Explore Products</Link></section>;}
 function SimplePage(){const loc=useLocation();const key=loc.pathname.split("/").pop();const names={"shipping-policy":"Shipping Policy","refund-policy":"Returns & Refunds","privacy-policy":"Privacy Policy","terms":"Terms & Conditions",contact:"Contact Us",ingredients:"Our Ingredients"};return <section className="section container simple-page"><h1>{names[key]||"Page"}</h1>{key==="contact"?<p>Email <a href="mailto:hello@safabliss.pk">hello@safabliss.pk</a> for assistance.</p>:<p>We are preserving the approved policy and content from our current website. For up-to-date information, please refer to <a href="https://safabliss.pk" target="_blank" rel="noreferrer">our live Shopify store</a> until this replacement goes live.</p>}</section>;}
 function NotFound(){return <section className="section container"><h1>Page not found</h1><Link className="btn btn-primary" to="/products">Browse products</Link></section>;}
+function Tracking(){
+ const loc=useLocation();
+ useEffect(()=>{initTracking()},[]);
+ useEffect(()=>{trackPageView(loc.pathname+loc.search)},[loc.pathname,loc.search]);
+ useEffect(()=>{
+  const match=loc.pathname.match(/^\/products\/([^/]+)$/);
+  if(match){const p=byHandle(decodeURIComponent(match[1]));if(p)trackViewContent(p)}
+  if(loc.pathname==="/checkout")fetch("/api/store-status").then(r=>r.json()).then(s=>{if(s.ordersEnabled)trackCheckoutStart()}).catch(()=>{});
+ },[loc.pathname]);
+ return null;
+}
 function ScrollTop(){const l=useLocation();useEffect(()=>window.scrollTo(0,0),[l.pathname]);return null;}
-export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<CheckoutPreview/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
+export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<CheckoutPreview/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
