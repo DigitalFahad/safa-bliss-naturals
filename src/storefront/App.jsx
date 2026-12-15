@@ -9,6 +9,7 @@ import { makeWhatsAppOrderUrl } from "./whatsapp-order.js";
 import { initTracking, trackPageView, trackViewContent, trackAddToCart, trackCheckoutStart, trackPurchase, trackSearch } from "./analytics.js";
 import "./storefront.css";
 
+const PUBLIC_LAUNCH = import.meta.env.VITE_PUBLIC_LAUNCH === "true";
 const SUPPORT_PHONE = "+92 335 0352169";
 const SUPPORT_WHATSAPP = "https://wa.me/923350352169";
 const LOGO = localMedia["SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png"] || "https://safabliss.pk/cdn/shop/files/SAFABLISS_LOGO_be589d1f-cbfb-48cf-bd5f-b16cfbebb9e0.png?v=1755528943&width=360";
@@ -57,7 +58,7 @@ function Header(){
   function submitSearch(e){e.preventDefault();const q=search.trim();if(!q){navigate("/products");return}trackSearch(q);navigate("/products?q="+encodeURIComponent(q));setShowSearch(false)}
   const matches=search.trim().length>1?products.filter(p=>p.title.toLowerCase().includes(search.trim().toLowerCase())).slice(0,4):[];
   return <>
-    <div className="preview-strip">Preview website — order enquiries via WhatsApp</div>
+    {!PUBLIC_LAUNCH&&<div className="preview-strip">Preview website — order enquiries via WhatsApp</div>}
     <div className="announcement-bar">Botanical hair &amp; skin care <span aria-hidden="true">·</span> Cash on Delivery in Karachi <span aria-hidden="true">·</span> Nationwide delivery</div>
     <header className="site-header"><div className="container header-inner">
       <Logo/>
@@ -90,7 +91,7 @@ function Footer() {return <footer className="footer">
     <div><h3>Company</h3><Link to="/our-story">About Us</Link><Link to="/reviews">Results & Reviews</Link><Link to="/ingredients">Our Ingredients</Link><Link to="/contact">Contact Us</Link><a href="mailto:support@safabliss.pk">support@safabliss.pk</a><a href={"tel:"+SUPPORT_PHONE.replace(/\s/g,"")}>{SUPPORT_PHONE}</a><a href={SUPPORT_WHATSAPP} target="_blank" rel="noopener noreferrer">Order on WhatsApp ↗</a><p>Karachi, Pakistan</p></div>
   </div>
   <div className="container footer-promise"><span>✧ Premium Botanical Ingredients</span><span>◇ Proudly Made in Pakistan</span><span>↗ Nationwide Delivery</span><span>♡ Pure by Nature</span></div>
-  <div className="container footer-signoff">Crafted with Nature.<br/>Trusted by Families.</div><div className="container footer-bottom">© {new Date().getFullYear()} Safa Bliss Naturals · Development preview</div>
+  <div className="container footer-signoff">Crafted with Nature.<br/>Trusted by Families.</div><div className="container footer-bottom">© {new Date().getFullYear()} Safa Bliss Naturals{!PUBLIC_LAUNCH&&" · Development preview"}</div>
 </footer>;}
 function Price({v}){return <div className="price"><strong>{money(v.pricePkr)}</strong>{v.compareAtPkr>v.pricePkr&&<s>{money(v.compareAtPkr)}</s>}</div>;}
 function Card({p}){
@@ -131,7 +132,7 @@ function Faq(){return <section className="section light"><div className="contain
   <details><summary>Do you deliver across Pakistan?</summary><p>Yes. Delivery options depend on the destination. Applicable shipping charges and availability will be confirmed during checkout or by our team.</p></details>
   <details><summary>How long does it take to notice a difference?</summary><p>Everyone's hair, skin and routine is different. Cleansing or manageability may be noticed sooner than other changes; we don't guarantee a specific result or timeline.</p></details>
   <details><summary>Are these products suitable during pregnancy or for children?</summary><p>Please review the complete ingredient list and consult your healthcare professional first. A natural ingredient isn't automatically suitable for every person or life stage.</p></details>
-  <details><summary>Can I order without creating an account?</summary><p>Our planned checkout allows guest orders with a valid Pakistani mobile number. Ordering is disabled during the development preview.</p></details>
+  <details><summary>Can I order without creating an account?</summary><p>Yes. Select products, enter delivery details and send the WhatsApp order enquiry. No account is needed.</p></details>
   <details><summary>How can I ask about a product?</summary><p>Use our <a href="/contact">contact page</a> for help choosing a routine and confirming delivery arrangements.</p></details>
  </div></section>;}
 // The excerpts below were already featured and attributed to Google reviews
@@ -395,9 +396,9 @@ function Tracking(){
  useEffect(()=>{
   const match=loc.pathname.match(/^\/products\/([^/]+)$/);
   if(match){const p=byHandle(decodeURIComponent(match[1]));if(p)trackViewContent(p)}
-  if(loc.pathname==="/checkout")fetch("/api/store-status").then(r=>r.json()).then(s=>{if(s.ordersEnabled)trackCheckoutStart()}).catch(()=>{});
+  if(!PUBLIC_LAUNCH&&loc.pathname==="/checkout-preview")fetch("/api/store-status").then(r=>r.json()).then(s=>{if(s.ordersEnabled)trackCheckoutStart()}).catch(()=>{});
  },[loc.pathname]);
  return null;
 }
 function ScrollTop(){const l=useLocation();useEffect(()=>window.scrollTo(0,0),[l.pathname]);return null;}
-export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><PageMetadata/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={<CheckoutPreview/>}/><Route path="/checkout" element={<WhatsAppCheckout/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/policies/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
+export default function Storefront(){return <BrowserRouter><CartProvider><ScrollTop/><PageMetadata/><Tracking/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/products" element={<Catalog/>}/><Route path="/collections/:slug" element={<CollectionPage/>}/><Route path="/products/:handle" element={<Product/>}/><Route path="/cart" element={<Cart/>}/><Route path="/checkout-preview" element={PUBLIC_LAUNCH?<NotFound/>:<CheckoutPreview/>}/><Route path="/checkout" element={<WhatsAppCheckout/>}/><Route path="/admin" element={PUBLIC_LAUNCH?<NotFound/>:<AdminDashboard/>}/><Route path="/reviews" element={<ReviewIndex/>}/><Route path="/our-story" element={<Story/>}/><Route path="/faq" element={<Faq/>}/><Route path="/pages/:slug" element={<SimplePage/>}/><Route path="/policies/:slug" element={<SimplePage/>}/><Route path="/contact" element={<SimplePage/>}/><Route path="/ingredients" element={<SimplePage/>}/><Route path="*" element={<NotFound/>}/></Routes></main><Footer/></CartProvider></BrowserRouter>;}
