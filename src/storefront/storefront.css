@@ -246,3 +246,9 @@ body,button,input,select{font-family:'Poppins',sans-serif}
 .policy-page p{font-size:14px;line-height:1.95;color:#635f63}.policy-warning{margin:40px 0;padding:22px;border-left:3px solid #bca16a;background:#f1f0e8;font-size:13px;line-height:1.8}
 .policy-warning a{color:#075a40;text-decoration:underline}
 @media(max-width:720px){.care-cards,.care-details,.ingredient-library-grid{grid-template-columns:1fr}.care-cards>a{min-height:0}.care-details{gap:10px;margin:35px auto}.ingredient-library-grid article{grid-template-columns:40% 60%;min-height:185px}.ingredient-library-grid article>div{padding:16px}.ingredient-library-grid h2{font-size:24px}.care-cta{padding:26px 20px}}
+
+.cart-summary .btn{display:flex;width:100%;margin-top:12px}
+.cart-summary .btn-ghost{border-color:#0c6e51;color:#0a6248}
+.whatsapp-caveat{display:block;font-size:11px;line-height:1.6;color:#757077;margin-top:12px}
+.whatsapp-checkout{margin-top:15px}.whatsapp-checkout .btn{background:#116a50;color:#fff}
+.whatsapp-checkout .btn:hover{background:#0b513d}
