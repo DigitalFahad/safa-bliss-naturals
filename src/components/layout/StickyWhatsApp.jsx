@@ -3,7 +3,7 @@ import './StickyWhatsApp.css';
 
 const StickyWhatsApp = () => {
   // Replace with actual phone number
-  const phoneNumber = "920000000000"; 
+  const phoneNumber = "923350352169"; 
   const message = "Hi Safa Bliss, I would like to place an order.";
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 

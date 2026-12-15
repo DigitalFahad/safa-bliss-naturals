@@ -14,7 +14,7 @@ const Home = () => {
                         <h1 className="hero-title">Gentle care, rooted in nature — designed for everyday healing.</h1>
                         <p className="hero-subtitle">Thoughtfully crafted herbal hair, skin, and wellness products that work with your body, not against it.</p>
                         <div className="hero-actions">
-                            <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                            <a href="https://wa.me/923350352169" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                                 Order via WhatsApp
                             </a>
                             <span className="hero-note">Cash on Delivery Available</span>

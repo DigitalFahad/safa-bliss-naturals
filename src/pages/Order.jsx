@@ -34,7 +34,7 @@ const Order = () => {
                     </div>
 
                     <div className="order-actions">
-                        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
+                        <a href="https://wa.me/923350352169" target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
                             Chat on WhatsApp
                         </a>
                     </div>

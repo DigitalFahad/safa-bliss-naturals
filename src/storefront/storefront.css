@@ -252,3 +252,9 @@ body,button,input,select{font-family:'Poppins',sans-serif}
 .whatsapp-caveat{display:block;font-size:11px;line-height:1.6;color:#757077;margin-top:12px}
 .whatsapp-checkout{margin-top:15px}.whatsapp-checkout .btn{background:#116a50;color:#fff}
 .whatsapp-checkout .btn:hover{background:#0b513d}
+
+/* WhatsApp is the primary manual ordering channel while online checkout remains disabled. */
+.btn-whatsapp-order{display:flex;width:100%;margin-top:10px;background:#176f4d;color:#fff;border:1px solid #176f4d;text-align:center}
+.btn-whatsapp-order:hover{background:#0d553b;color:#fff}
+.cart-summary>.btn-primary{background:#176f4d;border-color:#176f4d}
+.cart-summary>.btn-ghost{display:flex;border-color:#c6c6bd;color:#164e3b}

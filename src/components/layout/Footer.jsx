@@ -34,7 +34,7 @@ const Footer = () => {
                     <div className="footer-contact">
                         <h4>Contact Us</h4>
                         <p>Have questions? We're here to help.</p>
-                        <p className="contact-method">WhatsApp: +92 300 1234567</p>
+                        <p className="contact-method">WhatsApp: +92 335 0352169</p>
                         <p className="contact-method">Email: care@safabliss.com</p>
                     </div>
                 </div>
