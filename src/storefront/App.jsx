@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo, createContext, useContext } from "react";
-import { BrowserRouter, Routes, Route, Link, useParams, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, Navigate, useParams, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import products from "../data/sb-catalog.json";
 import reviews from "../data/sb-reviews.json";
 import localMedia from "../data/media-manifest.json";
